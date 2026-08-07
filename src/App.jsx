@@ -7,21 +7,39 @@ import Identify from './pages/app/Identify';
 import History from './pages/app/History';
 import './App.css';
 
+// Route wrapper for protected pages (require login)
+const ProtectedRoute = ({ children }) => {
+  const token = localStorage.getItem('access_token');
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+};
+
+// Route wrapper for auth pages (hide if already logged in)
+const AuthRoute = ({ children }) => {
+  const token = localStorage.getItem('access_token');
+  if (token) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+};
+
 function App() {
   return (
     <Router>
       <Routes>
         {/* Auth Routes */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<AuthRoute><Login /></AuthRoute>} />
+        <Route path="/register" element={<AuthRoute><Register /></AuthRoute>} />
         
         {/* App Routes */}
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/identify" element={<Identify />} />
-        <Route path="/history" element={<History />} />
+        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/identify" element={<ProtectedRoute><Identify /></ProtectedRoute>} />
+        <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
         
         {/* Default redirect to login for now */}
-        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="/" element={<Navigate to="/login" replace />} />
       </Routes>
     </Router>
   );

@@ -9,8 +9,16 @@ const AppLayout = ({ children }) => {
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch('http://127.0.0.1:5000/auth/logout', {
+        method: 'POST',
+      });
+    } catch (err) {
+      console.error('Logout API failed:', err);
+    }
     localStorage.removeItem('access_token');
+    localStorage.removeItem('current_user');
     navigate('/login');
   };
 
