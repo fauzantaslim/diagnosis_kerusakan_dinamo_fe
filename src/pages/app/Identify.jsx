@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../layouts/AppLayout';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
@@ -18,6 +19,7 @@ const SYMPTOM_FIELDS = [
 ];
 
 const Identify = () => {
+  const navigate = useNavigate();
   const initialFormState = {
     daya: '',
     kecepatan_putaran_rpm: '',
@@ -65,21 +67,23 @@ const Identify = () => {
     };
 
     try {
-      // Dummy fetch to endpoint
-      // const res = await fetch("http://localhost:5000/diagnosis/identify", ...);
-      setTimeout(() => {
-        setIsLoading(false);
-        setResult({
-          success: true,
-          diagnosis: 'Kerusakan Bearing',
-          confidence: 0.76,
-          confidence_pct: '76.00%',
-          feature_importances: [
-            { feature: 'suara bising abnormal', importance: 35.5 },
-            { feature: 'getaran berlebih', importance: 25.1 },
-          ],
-        });
-      }, 1500);
+      const token = localStorage.getItem('access_token');
+      const res = await fetch("http://127.0.0.1:5000/diagnosis/identify", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      setIsLoading(false);
+      
+      if (res.ok) {
+        setResult(data);
+      } else {
+        setResult({ success: false, message: data.message || 'Gagal melakukan identifikasi.' });
+      }
     } catch (err) {
       setIsLoading(false);
       setResult({ success: false, message: 'Gagal terhubung ke server. Coba lagi.' });
@@ -244,6 +248,17 @@ const Identify = () => {
                       </div>
                     </div>
                   )}
+
+                  {/* Detail Perhitungan Button */}
+                  <div className="pt-4 border-t border-slate-200 mt-6">
+                    <Button 
+                      type="button" 
+                      onClick={() => navigate(`/identify/detail/${result.session_id}`)}
+                      className="border !bg-white !text-blue-600 !border-blue-300 hover:!border-blue-600 hover:!bg-blue-50 w-full"
+                    >
+                      Lihat Detail Perhitungan (Decision Tree)
+                    </Button>
+                  </div>
                 </>
               ) : (
                 <div className="border border-red-300 bg-red-50 p-6">
@@ -260,6 +275,7 @@ const Identify = () => {
           )}
         </div>
       </div>
+
     </AppLayout>
   );
 };

@@ -4,6 +4,7 @@ import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Dashboard from './pages/app/Dashboard';
 import Identify from './pages/app/Identify';
+import IdentifyDetail from './pages/app/IdentifyDetail';
 import History from './pages/app/History';
 import './App.css';
 
@@ -36,6 +37,7 @@ function App() {
         {/* App Routes */}
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/identify" element={<ProtectedRoute><Identify /></ProtectedRoute>} />
+        <Route path="/identify/detail/:sessionId" element={<ProtectedRoute><IdentifyDetail /></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
         
         {/* Default redirect to login for now */}

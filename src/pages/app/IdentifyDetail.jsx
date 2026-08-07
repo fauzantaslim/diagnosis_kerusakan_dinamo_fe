@@ -1,0 +1,401 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import AppLayout from '../../layouts/AppLayout';
+import TreeVisualizer from '../../components/ui/TreeVisualizer';
+import Button from '../../components/ui/Button';
+
+const IdentifyDetail = () => {
+  const { sessionId } = useParams();
+  const navigate = useNavigate();
+  
+  const [sessionData, setSessionData] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [sessionError, setSessionError] = useState(null);
+
+  const [selectedTreeId, setSelectedTreeId] = useState(0);
+  const [treeData, setTreeData] = useState({ nodes: [], edges: [], isLoading: false, error: null });
+  
+  const [selectedNode, setSelectedNode] = useState(null); // For node details modal
+
+  useEffect(() => {
+    fetchSessionSummary();
+  }, [sessionId]);
+
+  const fetchSessionSummary = async () => {
+    setSessionLoading(true);
+    try {
+      const token = localStorage.getItem('access_token');
+      const res = await fetch(`http://127.0.0.1:5000/api/rf/trees/${sessionId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSessionData(data);
+        fetchTreeData(0); // Fetch first tree automatically
+      } else {
+        setSessionError(data.message || 'Gagal memuat ringkasan sesi.');
+      }
+    } catch (err) {
+      setSessionError('Gagal terhubung ke server.');
+    } finally {
+      setSessionLoading(false);
+    }
+  };
+
+  const fetchTreeData = async (treeId) => {
+    setSelectedTreeId(treeId);
+    setSelectedNode(null); // Reset node selection
+    setTreeData(prev => ({ ...prev, isLoading: true, error: null }));
+    try {
+      const token = localStorage.getItem('access_token');
+      const res = await fetch(`http://127.0.0.1:5000/api/rf/tree/${sessionId}/${treeId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (data.success) {
+        // Map backend nodes to React Flow format
+        const mappedNodes = data.nodes.map(n => {
+          const isLeaf = n.data.type === 'leaf';
+          let bgColor = '#2563eb'; // blue for decision nodes
+          let text = `Gini: ${n.data.gini || 0}`;
+          
+          if (isLeaf) {
+            bgColor =  '#dc2626'; //red for leaves
+            text = n.data.label;
+          } else {
+            text = `${n.data.feature_name}\n≤ 0.5\nGini: ${n.data.gini}`;
+          }
+
+          return {
+            id: n.id,
+            position: n.position || { x: 0, y: 0 },
+            data: { 
+              label: text,
+              raw: n.data // Keep raw data for modal
+            },
+            style: {
+              backgroundColor: bgColor,
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              padding: '10px',
+              fontSize: '12px',
+              textAlign: 'center',
+              width: 150,
+              cursor: 'pointer'
+            }
+          };
+        });
+
+        const mappedEdges = data.edges.map(e => ({
+          id: e.id,
+          source: e.source,
+          target: e.target,
+          label: e.label || '', 
+          style: { stroke: '#94a3b8' }
+        }));
+
+        setTreeData({ 
+          nodes: mappedNodes, 
+          edges: mappedEdges, 
+          sampling_detail: data.sampling_detail,
+          isLoading: false, 
+          error: null 
+        });
+      } else {
+        setTreeData(prev => ({ ...prev, isLoading: false, error: data.message }));
+      }
+    } catch (err) {
+      setTreeData(prev => ({ ...prev, isLoading: false, error: 'Gagal memuat struktur pohon keputusan.' }));
+    }
+  };
+
+  const handleNodeClick = (event, node) => {
+    setSelectedNode(node.data.raw);
+  };
+
+  return (
+    <AppLayout>
+      {/* Header */}
+      <section className="mb-8 relative">
+        <div className="absolute -top-10 -left-10 w-48 h-48 bg-blue-700/5 blur-3xl rounded-full pointer-events-none"></div>
+        <div className="flex items-center gap-3 mb-2">
+          <div className="w-1 h-8 bg-blue-600"></div>
+          <h1 className="text-3xl lg:text-4xl font-display font-bold text-slate-800 uppercase tracking-wide">
+            Detail Perhitungan
+          </h1>
+        </div>
+        <p className="font-mono text-sm text-slate-500 ml-4 border-l border-slate-200 pl-4 mb-4">
+          Visualisasi algoritma Random Forest dan struktur decision tree.
+        </p>
+        <Button onClick={() => navigate('/identify')} className="ml-4 !py-1.5 !px-3 !text-xs border !bg-white !text-slate-600 !border-slate-300 hover:!bg-slate-50">
+           &larr; Kembali
+        </Button>
+      </section>
+
+      {sessionLoading ? (
+        <div className="border border-slate-200 bg-slate-100/50 p-8 flex flex-col items-center justify-center min-h-[300px]">
+          <svg className="animate-spin w-10 h-10 text-blue-600/50 mb-4" fill="none" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+          </svg>
+          <p className="font-mono text-xs text-slate-500 tracking-widest uppercase">Memuat Rekapitulasi...</p>
+        </div>
+      ) : sessionError ? (
+        <div className="border border-red-300 bg-red-50 p-6 text-red-700 font-mono text-sm">
+          {sessionError}
+        </div>
+      ) : sessionData && (
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          
+          {/* Sidebar Summary */}
+          <div className="lg:col-span-1 space-y-6">
+            <div className="border border-slate-200 bg-slate-100/50 p-6">
+              <h3 className="font-display text-sm font-bold uppercase tracking-widest text-blue-600 mb-4">
+                Voting Mayoritas
+              </h3>
+              <div className="space-y-3">
+                {Object.entries(sessionData.majority_votes || {}).map(([className, count], idx) => {
+                  const isWinner = className === sessionData.diagnosis;
+                  return (
+                    <div key={idx} className={`p-3 border ${isWinner ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 bg-white'}`}>
+                      <p className="font-mono text-xs text-slate-500 uppercase tracking-widest mb-1">{className}</p>
+                      <div className="flex items-end justify-between">
+                        <span className={`text-2xl font-bold font-display ${isWinner ? 'text-blue-600' : 'text-slate-700'}`}>
+                          {count}
+                        </span>
+                        <span className="font-mono text-[10px] text-slate-400">VOTES</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="font-mono text-[10px] text-slate-500 mt-4 leading-relaxed">
+                Hasil diagnosis ditentukan berdasarkan kelas dengan jumlah voting terbanyak dari total <span className="font-bold text-slate-700">{sessionData.n_trees}</span> trees.
+              </p>
+            </div>
+            
+            {/* Tree Info / Bootstrap Sampling */}
+            {treeData.sampling_detail && (
+              <div className="border border-slate-200 bg-white p-6">
+                <h3 className="font-display text-sm font-bold uppercase tracking-widest text-blue-600 mb-4">
+                  Bootstrap Sampling Tree #{selectedTreeId}
+                </h3>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-slate-50 border border-slate-100 p-3 text-center">
+                      <p className="font-mono text-xl font-bold text-slate-700">{treeData.sampling_detail.n_unique_samples}</p>
+                      <p className="font-mono text-[9px] text-slate-500 uppercase tracking-widest mt-1">Sampel Unik</p>
+                    </div>
+                    <div className="bg-slate-50 border border-slate-100 p-3 text-center">
+                      <p className="font-mono text-xl font-bold text-slate-700">{treeData.sampling_detail.n_oob_samples}</p>
+                      <p className="font-mono text-[9px] text-slate-500 uppercase tracking-widest mt-1">Sampel OOB</p>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <p className="font-mono text-[10px] text-slate-400 uppercase tracking-widest mb-2 border-b border-slate-100 pb-1">
+                      Distribusi Kelas (Bootstrap)
+                    </p>
+                    <div className="space-y-2">
+                      {Object.entries(treeData.sampling_detail.class_distribution_bootstrap || {}).map(([cls, cnt]) => (
+                        <div key={cls} className="flex justify-between items-center bg-slate-50/50 p-2 border border-slate-50">
+                          <span className="font-mono text-[10px] text-slate-600 uppercase">{cls}</span>
+                          <span className="font-mono text-xs font-bold text-slate-700">{cnt}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {treeData.sampling_detail.sample_rows && (
+                    <div>
+                      <p className="font-mono text-[10px] text-slate-400 uppercase tracking-widest mb-2 border-b border-slate-100 pb-1">
+                        Cuplikan Data (Dengan Pengembalian)
+                      </p>
+                      <div className="space-y-2">
+                        {treeData.sampling_detail.sample_rows.map((row, idx) => (
+                           <div key={idx} className="bg-slate-50 border border-slate-100 p-2 font-mono text-[9px] text-slate-600">
+                             <div className="flex justify-between font-bold text-slate-700 mb-1 border-b border-slate-200 pb-1">
+                               <span>Sampel #{idx + 1}</span>
+                               <span className={row.label === 'Motor Normal' ? 'text-green-600' : 'text-red-600'}>{row.label}</span>
+                             </div>
+                             <div className="truncate text-slate-400" title={`[${row.features.join(', ')}]`}>
+                               Fitur: [{row.features.join(', ')}]
+                             </div>
+                           </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="font-mono text-[10px] text-slate-500 bg-blue-50/30 p-3 border-l-2 border-blue-400 leading-relaxed">
+                    {treeData.sampling_detail.note}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Tree Visualization */}
+          <div className="lg:col-span-3 border border-slate-200 bg-white flex flex-col relative overflow-hidden min-h-[600px]">
+             {/* Toolbar */}
+             <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b border-slate-100 bg-slate-50/50 z-10 gap-4">
+                <div className="flex flex-col gap-1">
+                  <div className="font-mono text-sm text-slate-600">
+                    <span className="font-bold text-slate-800">Struktur Decision Tree</span>
+                    <span className="hidden sm:inline"> — Klik node untuk melihat proses split.</span>
+                  </div>
+                  {sessionData.votes && (() => {
+                    const currentVote = sessionData.votes.find(v => v.tree_id === selectedTreeId)?.vote || 'N/A';
+                    const isNormal = currentVote === 'Motor Normal';
+                    return (
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="font-mono text-[10px] text-slate-500 uppercase tracking-widest">Prediksi Tree #{selectedTreeId}:</span>
+                        <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-widest border ${
+                           isNormal 
+                             ? 'bg-green-100 text-green-700 border-green-200'
+                             : 'bg-red-100 text-red-700 border-red-200'
+                        }`}>
+                          {currentVote}
+                        </span>
+                      </div>
+                    );
+                  })()}
+                </div>
+                
+                <div className="flex items-center gap-2 self-start sm:self-center">
+                  <label className="font-mono text-xs text-slate-500 uppercase tracking-widest whitespace-nowrap">Pilih Tree:</label>
+                  <select 
+                    value={selectedTreeId} 
+                    onChange={(e) => fetchTreeData(parseInt(e.target.value))}
+                    className="border border-slate-300 font-mono text-sm p-1.5 outline-none focus:border-blue-500 bg-white min-w-[120px]"
+                  >
+                    {Array.from({ length: sessionData.n_trees || 0 }).map((_, i) => (
+                      <option key={i} value={i}>Tree #{i}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Canvas */}
+              {treeData.isLoading ? (
+                <div className="flex-grow flex items-center justify-center">
+                  <p className="font-mono text-sm text-slate-400 animate-pulse uppercase tracking-widest">Memuat Node...</p>
+                </div>
+              ) : treeData.error ? (
+                <div className="flex-grow flex items-center justify-center text-red-500 font-mono text-sm">
+                  {treeData.error}
+                </div>
+              ) : (
+                <div className="flex-grow">
+                  <TreeVisualizer 
+                    initialNodes={treeData.nodes} 
+                    initialEdges={treeData.edges} 
+                    onNodeClick={handleNodeClick}
+                  />
+                </div>
+              )}
+
+              {/* Node Details Panel */}
+              {selectedNode && (
+                <div className="absolute top-16 right-4 w-[400px] bg-white border border-slate-200 shadow-xl z-20 flex flex-col max-h-[calc(100%-80px)] overflow-hidden">
+                  <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50">
+                    <h4 className="font-display text-sm font-bold uppercase tracking-widest text-blue-600">
+                      Proses Split Node
+                    </h4>
+                    <button onClick={() => setSelectedNode(null)} className="text-slate-400 hover:text-red-500">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                  </div>
+                  <div className="p-4 overflow-y-auto space-y-5">
+                    {/* General Node Info */}
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="font-mono text-[10px] text-slate-400 uppercase tracking-widest mb-1">Type</p>
+                        <p className="font-mono text-sm text-slate-800">{selectedNode.type === 'leaf' ? 'Leaf Node (Hasil)' : 'Decision Node (Cabang)'}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-mono text-[10px] text-slate-400 uppercase tracking-widest mb-1">Samples</p>
+                        <p className="font-mono text-xl font-bold text-slate-700">{selectedNode.n_samples}</p>
+                      </div>
+                    </div>
+
+                    {/* Gini Impurity Formula */}
+                    <div className="bg-slate-50 border border-slate-200 p-3">
+                      <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2 border-b border-slate-200 pb-1">
+                        Kalkulasi Gini Impurity Node
+                      </p>
+                      <p className="font-mono text-xs text-slate-600 mb-2">
+                        Formula: <span className="font-bold">Gini = 1 - Σ(p_i)²</span>
+                      </p>
+                      {selectedNode.gini_detail && (
+                        <>
+                          <div className="space-y-1 mb-3">
+                            {selectedNode.gini_detail.class_breakdown?.map(c => (
+                              <div key={c.class} className="flex justify-between font-mono text-[10px]">
+                                <span className="text-slate-500 uppercase">{c.class}</span>
+                                <span className="text-slate-700">({c.count}/{selectedNode.n_samples})² = {c.prob_sq}</span>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="pt-2 border-t border-slate-200 font-mono text-xs">
+                            <span className="text-slate-600">Gini = 1 - {selectedNode.gini_detail.sum_sq} = </span>
+                            <span className="font-bold text-blue-600">{selectedNode.gini}</span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {selectedNode.type === 'decision' && selectedNode.evaluated_features && (
+                      <div>
+                        <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2">
+                          Evaluasi Kandidat Fitur (m_features = {selectedNode.m_features_evaluated})
+                        </p>
+                        <div className="border border-slate-200 rounded overflow-x-auto">
+                          <table className="w-full text-left border-collapse">
+                            <thead>
+                              <tr className="bg-slate-100 font-mono text-[9px] uppercase tracking-widest text-slate-500">
+                                <th className="p-2 border-b border-slate-200">Fitur</th>
+                                <th className="p-2 border-b border-slate-200">Weighted Gini</th>
+                                <th className="p-2 border-b border-slate-200">Gini Gain</th>
+                              </tr>
+                            </thead>
+                            <tbody className="font-mono text-[10px]">
+                              {selectedNode.evaluated_features.map((ef, idx) => (
+                                <tr key={idx} className={`border-b border-slate-100 last:border-0 ${ef.is_best ? 'bg-blue-50/50' : 'bg-white'}`}>
+                                  <td className="p-2">
+                                    <div className="flex items-center gap-1">
+                                      {ef.is_best && <span className="text-blue-500" title="Selected Best Feature">★</span>}
+                                      <span className="truncate max-w-[120px] uppercase block" title={ef.feature_name}>{ef.feature_name}</span>
+                                    </div>
+                                  </td>
+                                  <td className="p-2 text-slate-600">{ef.skipped ? '-' : ef.weighted_gini}</td>
+                                  <td className="p-2 text-slate-800 font-bold">{ef.skipped ? '-' : ef.gini_gain}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        <p className="font-mono text-[9px] text-slate-400 mt-2 leading-relaxed">
+                          Fitur dengan Gini Gain tertinggi akan dipilih sebagai pemisah node ini (Threshold ≤ 0.5).
+                        </p>
+                      </div>
+                    )}
+                    
+                    {selectedNode.type === 'leaf' && (
+                      <div className="bg-green-50 border border-green-200 p-3 text-center">
+                        <p className="font-mono text-[10px] text-green-600 uppercase tracking-widest mb-1">Keputusan Akhir Node</p>
+                        <p className="font-display text-sm font-bold text-green-700 uppercase">{selectedNode.label}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+          </div>
+        </div>
+      )}
+    </AppLayout>
+  );
+};
+
+export default IdentifyDetail;
