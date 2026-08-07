@@ -16,6 +16,7 @@ const IdentifyDetail = () => {
   const [treeData, setTreeData] = useState({ nodes: [], edges: [], isLoading: false, error: null });
   
   const [selectedNode, setSelectedNode] = useState(null); // For node details modal
+  const [visibleRows, setVisibleRows] = useState(20); // Lazy loading rows
 
   useEffect(() => {
     fetchSessionSummary();
@@ -45,6 +46,7 @@ const IdentifyDetail = () => {
   const fetchTreeData = async (treeId) => {
     setSelectedTreeId(treeId);
     setSelectedNode(null); // Reset node selection
+    setVisibleRows(20); // Reset visible rows
     setTreeData(prev => ({ ...prev, isLoading: true, error: null }));
     try {
       const token = localStorage.getItem('access_token');
@@ -146,7 +148,118 @@ const IdentifyDetail = () => {
           {sessionError}
         </div>
       ) : sessionData && (
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="flex flex-col gap-6">
+          
+          {/* Bootstrap Sampling - Moved to top */}
+          {treeData.sampling_detail?.bootstrap && (
+            <div className="border border-slate-200 bg-white p-6 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+              <div className="flex flex-col md:flex-row gap-6 md:items-start justify-between">
+                <div className="md:w-1/2">
+                  <h3 className="font-display text-sm font-bold uppercase tracking-widest text-blue-600 mb-2">
+                    Bootstrap Sampling Tree #{selectedTreeId}
+                  </h3>
+                  <p className="font-mono text-[10px] text-slate-500 mb-4 leading-relaxed bg-slate-50 p-3 border border-slate-100">
+                    {treeData.sampling_detail.bootstrap.note}
+                  </p>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-slate-50 border border-slate-100 p-3 text-center">
+                      <p className="font-mono text-xl font-bold text-slate-700">{treeData.sampling_detail.bootstrap.n_unique_samples}</p>
+                      <p className="font-mono text-[9px] text-slate-500 uppercase tracking-widest mt-1">Sampel Unik</p>
+                    </div>
+                    <div className="bg-slate-50 border border-slate-100 p-3 text-center">
+                      <p className="font-mono text-xl font-bold text-slate-700">{treeData.sampling_detail.bootstrap.n_oob_samples}</p>
+                      <p className="font-mono text-[9px] text-slate-500 uppercase tracking-widest mt-1">Sampel OOB</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="md:w-1/2">
+                  <p className="font-mono text-[10px] text-slate-400 uppercase tracking-widest mb-2 border-b border-slate-100 pb-1">
+                    Distribusi Kelas (Bootstrap)
+                  </p>
+                  <div className="space-y-2">
+                    {Object.entries(treeData.sampling_detail.bootstrap.class_distribution_bootstrap || {}).map(([cls, cnt]) => (
+                      <div key={cls} className="flex justify-between items-center bg-slate-50/50 p-2 border border-slate-50">
+                        <span className="font-mono text-[10px] text-slate-600 uppercase">{cls}</span>
+                        <span className="font-mono text-xs font-bold text-slate-700">{cnt}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Full Width Table for Sample Data */}
+              {treeData.sampling_detail.bootstrap.sample_rows && (
+                <div className="mt-8 border-t border-slate-200 pt-6">
+                  <div className="flex justify-between items-end mb-4 border-b border-slate-100 pb-2">
+                    <div>
+                      <h4 className="font-display text-sm font-bold uppercase tracking-widest text-slate-700">
+                        Cuplikan Data Mentah (Dari 80% Dataset Training)
+                      </h4>
+                      <p className="font-mono text-[10px] text-slate-500 mt-1">
+                        Diacak dengan pengembalian (With Replacement)
+                      </p>
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto overflow-y-auto max-h-[500px] border border-slate-200 rounded">
+                    <table className="w-full text-left border-collapse min-w-[1200px]">
+                      <thead className="bg-slate-50 shadow-sm sticky top-0 z-10">
+                        <tr className="font-mono text-[9px] uppercase tracking-widest text-slate-500">
+                          <th className="p-3 border-b border-slate-200">Data Point</th>
+                          <th className="p-3 border-b border-slate-200 text-center">Bising Abnormal</th>
+                          <th className="p-3 border-b border-slate-200 text-center">Bau Hangus</th>
+                          <th className="p-3 border-b border-slate-200 text-center">Overheating</th>
+                          <th className="p-3 border-b border-slate-200 text-center">Poros Seret</th>
+                          <th className="p-3 border-b border-slate-200 text-center">Getaran</th>
+                          <th className="p-3 border-b border-slate-200 text-center">Term. Panas</th>
+                          <th className="p-3 border-b border-slate-200 text-center">Kipas Rusak</th>
+                          <th className="p-3 border-b border-slate-200 text-center">Duct Sumbat</th>
+                          <th className="p-3 border-b border-slate-200 text-center">R. Isolasi Unbal.</th>
+                          <th className="p-3 border-b border-slate-200 text-center">R. Winding Unbal.</th>
+                          <th className="p-3 border-b border-slate-200 text-center">Arus Unbal.</th>
+                          <th className="p-3 border-b border-slate-200 bg-blue-50 text-blue-700">Class Label</th>
+                        </tr>
+                      </thead>
+                      <tbody className="font-mono text-[10px]">
+                        {treeData.sampling_detail.bootstrap.sample_rows.slice(0, visibleRows).map((row, idx) => (
+                          <tr key={idx} className="border-b border-slate-100 last:border-0 bg-white hover:bg-slate-50">
+                            <td className="p-3 whitespace-nowrap">
+                              <span className="bg-slate-100 border border-slate-200 px-2 py-1 rounded font-bold text-slate-600">
+                                P{row.original_index !== undefined ? row.original_index + 1 : idx + 1}
+                              </span>
+                            </td>
+                            {row.features.map((val, fIdx) => (
+                              <td key={fIdx} className="p-3 text-center border-l border-slate-50">
+                                <span className={val === 1 ? 'font-bold text-slate-800' : 'text-slate-300'}>
+                                  {val}
+                                </span>
+                              </td>
+                            ))}
+                            <td className={`p-3 font-bold whitespace-nowrap border-l border-slate-200 ${row.label === 'Motor Normal' ? 'text-green-600' : 'text-red-600'}`}>
+                              {row.label}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {treeData.sampling_detail.bootstrap.sample_rows.length > visibleRows && (
+                    <div className="mt-4 flex justify-center">
+                      <button 
+                        onClick={() => setVisibleRows(prev => prev + 20)}
+                        className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-[10px] font-bold py-2 px-6 rounded uppercase tracking-widest transition-colors"
+                      >
+                        Muat Lebih Banyak ({treeData.sampling_detail.bootstrap.sample_rows.length - visibleRows} tersisa)
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           
           {/* Sidebar Summary */}
           <div className="lg:col-span-1 space-y-6">
@@ -175,65 +288,7 @@ const IdentifyDetail = () => {
               </p>
             </div>
             
-            {/* Tree Info / Bootstrap Sampling */}
-            {treeData.sampling_detail && (
-              <div className="border border-slate-200 bg-white p-6">
-                <h3 className="font-display text-sm font-bold uppercase tracking-widest text-blue-600 mb-4">
-                  Bootstrap Sampling Tree #{selectedTreeId}
-                </h3>
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-slate-50 border border-slate-100 p-3 text-center">
-                      <p className="font-mono text-xl font-bold text-slate-700">{treeData.sampling_detail.n_unique_samples}</p>
-                      <p className="font-mono text-[9px] text-slate-500 uppercase tracking-widest mt-1">Sampel Unik</p>
-                    </div>
-                    <div className="bg-slate-50 border border-slate-100 p-3 text-center">
-                      <p className="font-mono text-xl font-bold text-slate-700">{treeData.sampling_detail.n_oob_samples}</p>
-                      <p className="font-mono text-[9px] text-slate-500 uppercase tracking-widest mt-1">Sampel OOB</p>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <p className="font-mono text-[10px] text-slate-400 uppercase tracking-widest mb-2 border-b border-slate-100 pb-1">
-                      Distribusi Kelas (Bootstrap)
-                    </p>
-                    <div className="space-y-2">
-                      {Object.entries(treeData.sampling_detail.class_distribution_bootstrap || {}).map(([cls, cnt]) => (
-                        <div key={cls} className="flex justify-between items-center bg-slate-50/50 p-2 border border-slate-50">
-                          <span className="font-mono text-[10px] text-slate-600 uppercase">{cls}</span>
-                          <span className="font-mono text-xs font-bold text-slate-700">{cnt}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {treeData.sampling_detail.sample_rows && (
-                    <div>
-                      <p className="font-mono text-[10px] text-slate-400 uppercase tracking-widest mb-2 border-b border-slate-100 pb-1">
-                        Cuplikan Data (Dengan Pengembalian)
-                      </p>
-                      <div className="space-y-2">
-                        {treeData.sampling_detail.sample_rows.map((row, idx) => (
-                           <div key={idx} className="bg-slate-50 border border-slate-100 p-2 font-mono text-[9px] text-slate-600">
-                             <div className="flex justify-between font-bold text-slate-700 mb-1 border-b border-slate-200 pb-1">
-                               <span>Sampel #{idx + 1}</span>
-                               <span className={row.label === 'Motor Normal' ? 'text-green-600' : 'text-red-600'}>{row.label}</span>
-                             </div>
-                             <div className="truncate text-slate-400" title={`[${row.features.join(', ')}]`}>
-                               Fitur: [{row.features.join(', ')}]
-                             </div>
-                           </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <p className="font-mono text-[10px] text-slate-500 bg-blue-50/30 p-3 border-l-2 border-blue-400 leading-relaxed">
-                    {treeData.sampling_detail.note}
-                  </p>
-                </div>
-              </div>
-            )}
+            {/* Removed Bootstrap Sampling from sidebar */}
           </div>
 
           {/* Tree Visualization */}
@@ -392,6 +447,7 @@ const IdentifyDetail = () => {
                 </div>
               )}
           </div>
+        </div>
         </div>
       )}
     </AppLayout>
