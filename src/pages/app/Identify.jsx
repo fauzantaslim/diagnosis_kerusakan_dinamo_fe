@@ -1,0 +1,267 @@
+import React, { useState } from 'react';
+import AppLayout from '../../layouts/AppLayout';
+import Input from '../../components/ui/Input';
+import Button from '../../components/ui/Button';
+
+const SYMPTOM_FIELDS = [
+  { name: 'suara_bising_abnormal', label: 'Suara Bising Abnormal' },
+  { name: 'bau_hangus', label: 'Bau Hangus' },
+  { name: 'indikasi_overheating', label: 'Indikasi Overheating' },
+  { name: 'putaran_poros_seret', label: 'Putaran Poros Seret' },
+  { name: 'getaran_berlebih', label: 'Getaran Berlebih' },
+  { name: 'terminal_overheating', label: 'Terminal Overheating' },
+  { name: 'kipas_pendingin_rusak', label: 'Kipas Pendingin Rusak' },
+  { name: 'cooling_duct_tersumbat', label: 'Cooling Duct Tersumbat' },
+  { name: 'resistansi_isolasi_tidak_seimbang', label: 'Resistansi Isolasi Tidak Seimbang' },
+  { name: 'resistansi_winding_tidak_seimbang', label: 'Resistansi Winding Tidak Seimbang' },
+  { name: 'arus_antar_fasa_tidak_seimbang', label: 'Arus Antar Fasa Tidak Seimbang' },
+];
+
+const Identify = () => {
+  const initialFormState = {
+    daya: '',
+    kecepatan_putaran_rpm: '',
+    jumlah_pole: '',
+    ...SYMPTOM_FIELDS.reduce((acc, field) => ({ ...acc, [field.name]: false }), {}),
+  };
+
+  const [formData, setFormData] = useState(initialFormState);
+  const [isLoading, setIsLoading] = useState(false);
+  const [result, setResult] = useState(null); // null means awaiting state
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
+  };
+
+  const resetIdentifyForm = () => {
+    setFormData(initialFormState);
+    setResult(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const symptomChecked = SYMPTOM_FIELDS.some((field) => formData[field.name]);
+    if (!symptomChecked) {
+      alert("Mohon pilih minimal satu gejala yang teridentifikasi.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    const payload = {
+      daya: formData.daya,
+      kecepatan_putaran_rpm: formData.kecepatan_putaran_rpm,
+      jumlah_pole: formData.jumlah_pole,
+      ...SYMPTOM_FIELDS.reduce((acc, field) => ({
+        ...acc,
+        [field.name]: formData[field.name] ? 'Ya' : 'Tidak',
+      }), {}),
+    };
+
+    try {
+      // Dummy fetch to endpoint
+      // const res = await fetch("http://localhost:5000/diagnosis/identify", ...);
+      setTimeout(() => {
+        setIsLoading(false);
+        setResult({
+          success: true,
+          diagnosis: 'Kerusakan Bearing',
+          confidence: 0.76,
+          confidence_pct: '76.00%',
+          feature_importances: [
+            { feature: 'suara bising abnormal', importance: 35.5 },
+            { feature: 'getaran berlebih', importance: 25.1 },
+          ],
+        });
+      }, 1500);
+    } catch (err) {
+      setIsLoading(false);
+      setResult({ success: false, message: 'Gagal terhubung ke server. Coba lagi.' });
+    }
+  };
+
+  return (
+    <AppLayout>
+      {/* Header */}
+      <section className="mb-10 relative">
+        <div className="absolute -top-10 -left-10 w-48 h-48 bg-blue-700/5 blur-3xl rounded-full pointer-events-none"></div>
+        <div className="flex items-center gap-3 mb-2">
+          <div className="w-1 h-8 bg-blue-600"></div>
+          <h1 className="text-3xl lg:text-4xl font-display font-bold text-slate-800 uppercase tracking-wide">
+            Identifikasi Kerusakan
+          </h1>
+        </div>
+        <p className="font-mono text-sm text-slate-500 ml-4 border-l border-slate-200 pl-4">
+          Masukkan data spesifikasi, gejala, dan pengukuran dinamo untuk memulai identifikasi.
+        </p>
+      </section>
+
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+        {/* Form Column */}
+        <div className="lg:col-span-3">
+          <form onSubmit={handleSubmit} className="space-y-8">
+            {/* Spesifikasi Mesin */}
+            <div className="border border-slate-200 bg-slate-100/50 p-6">
+              <h2 className="font-display text-sm font-bold uppercase tracking-widest text-blue-600 mb-5 flex items-center gap-2">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"></path>
+                </svg>
+                Spesifikasi Mesin
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="md:col-span-1">
+                  <Input name="daya" label="Daya (HP)" type="number" step="0.5" min="0" value={formData.daya} onChange={handleChange} required={false} />
+                </div>
+                <div className="md:col-span-1">
+                  <Input name="kecepatan_putaran_rpm" label="RPM" type="number" step="any" min="0" value={formData.kecepatan_putaran_rpm} onChange={handleChange} required={false} />
+                </div>
+                <div className="md:col-span-1">
+                  <Input name="jumlah_pole" label="Jumlah Pole" type="number" step="2" min="2" value={formData.jumlah_pole} onChange={handleChange} required={false} />
+                </div>
+              </div>
+            </div>
+
+            {/* Gejala */}
+            <div className="border border-slate-200 bg-slate-100/50 p-6">
+              <h2 className="font-display text-sm font-bold uppercase tracking-widest text-blue-600 mb-5 flex items-center gap-2">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                Gejala Yang Teridentifikasi
+              </h2>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {SYMPTOM_FIELDS.map((symptom) => (
+                  <label key={symptom.name} htmlFor={symptom.name} className="flex items-center gap-3 p-3 border border-slate-200 hover:border-blue-600/30 cursor-pointer transition-colors group">
+                    <div className="relative flex-shrink-0">
+                      <input
+                        type="checkbox"
+                        name={symptom.name}
+                        id={symptom.name}
+                        checked={formData[symptom.name]}
+                        onChange={handleChange}
+                        className="peer sr-only"
+                      />
+                      <div className="w-5 h-5 border border-slate-300 bg-white peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-all flex items-center justify-center">
+                        <svg className="w-3 h-3 text-white hidden peer-checked:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="3" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                      </div>
+                    </div>
+                    <span className="font-mono text-xs text-slate-600 group-hover:text-slate-800 tracking-wider uppercase transition-colors">
+                      {symptom.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Submit */}
+            <div className="flex flex-col md:flex-row gap-4 mt-4">
+              <div className="w-full md:w-1/3">
+                <Button type="button" onClick={resetIdentifyForm} className="border !bg-white !text-slate-600 !border-slate-400 hover:!border-slate-800 hover:!bg-slate-50">
+                  Reset
+                </Button>
+              </div>
+              <div className="w-full md:w-2/3">
+                <Button type="submit" showSpinner={true} isLoading={isLoading} iconSvg='<svg class="w-5 h-5 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>'>
+                  {isLoading ? 'Mengidentifikasi...' : 'Jalankan Identifikasi'}
+                </Button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        {/* Result Column */}
+        <div className="lg:col-span-2 space-y-6 lg:sticky lg:top-24 self-start">
+          {!result && !isLoading && (
+            <div id="result-placeholder" className="border border-slate-200 bg-slate-100/50 p-8 flex flex-col items-center justify-center text-center min-h-[300px]">
+              <div className="w-20 h-20 border border-slate-300 rounded-full flex items-center justify-center mb-6 relative">
+                <div className="absolute inset-0 border-t border-blue-600/30 rounded-full animate-spin" style={{ animationDuration: '4s' }}></div>
+                <svg className="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+              </div>
+              <p className="font-mono text-xs text-slate-400 tracking-widest uppercase">Menunggu Data Input</p>
+              <p className="font-mono text-[10px] text-slate-400 tracking-wider mt-2">Isi form dan jalankan identifikasi</p>
+            </div>
+          )}
+
+          {isLoading && (
+             <div className="border border-slate-200 bg-slate-100/50 p-8 flex flex-col items-center justify-center text-center min-h-[300px]">
+               <svg className="animate-spin w-10 h-10 text-blue-600/50 mb-4" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+               </svg>
+               <p className="font-mono text-xs text-slate-500 tracking-widest uppercase">Sedang menganalisis...</p>
+             </div>
+          )}
+
+          {result && (
+            <div id="result-card" className="space-y-4">
+              {result.success ? (
+                <>
+                  <div className="border border-blue-600/30 bg-white/80 p-6 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-blue-600/5 blur-2xl rounded-full"></div>
+                    <div className="relative">
+                      <p className="font-mono text-xs text-slate-500 tracking-widest uppercase mb-2">Hasil Identifikasi</p>
+                      <h3 className={`text-2xl font-display font-bold uppercase tracking-wide ${result.diagnosis === 'Motor Normal' ? 'text-green-400' : 'text-blue-600'}`}>
+                        {result.diagnosis}
+                      </h3>
+                      <div className="mt-4 flex items-center gap-3">
+                        <div className="flex-grow bg-white h-2 rounded-full overflow-hidden">
+                          <div className="h-full bg-blue-600 transition-all duration-700" style={{ width: result.confidence_pct }}></div>
+                        </div>
+                        <span className="font-mono text-sm text-blue-600 font-bold min-w-[4rem] text-right">{result.confidence_pct}</span>
+                      </div>
+                      <p className="font-mono text-xs text-slate-400 tracking-wider mt-1">Confidence Score</p>
+                    </div>
+                  </div>
+
+                  {result.feature_importances && result.feature_importances.length > 0 && (
+                    <div className="border border-slate-200 bg-slate-100/50 p-6">
+                      <h4 className="font-mono text-xs text-slate-500 tracking-widest uppercase mb-4" title="Dihitung menggunakan metode SHAP">
+                        Karakteristik Penentu (SHAP)
+                      </h4>
+                      <div className="space-y-2">
+                        {result.feature_importances.map((item, idx) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <span className="font-mono text-[10px] text-slate-800 tracking-wider w-36 truncate uppercase flex-shrink-0">
+                              {item.feature}
+                            </span>
+                            <div className="flex-grow bg-white h-1.5 rounded-full overflow-hidden">
+                              <div className="h-full bg-blue-600 transition-all duration-700" style={{ width: `${item.importance}%` }}></div>
+                            </div>
+                            <span className="font-mono text-[10px] text-blue-600 w-10 text-right">{item.importance}%</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="border border-red-300 bg-red-50 p-6">
+                  <div className="flex items-center gap-2 mb-2">
+                    <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <p className="font-mono text-xs text-red-600 tracking-widest uppercase">Gagal Melakukan Identifikasi</p>
+                  </div>
+                  <p className="font-mono text-sm text-red-800 ml-7">{result.message}</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </AppLayout>
+  );
+};
+
+export default Identify;
