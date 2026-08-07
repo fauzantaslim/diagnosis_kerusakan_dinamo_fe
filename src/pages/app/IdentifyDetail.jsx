@@ -65,7 +65,7 @@ const IdentifyDetail = () => {
             bgColor =  '#dc2626'; //red for leaves
             text = n.data.label;
           } else {
-            text = `${n.data.feature_name}\n≤ 0.5\nGini: ${n.data.gini}`;
+            text = `${n.data.feature_name}\n≤ 0.5`;
           }
 
           return {
@@ -353,7 +353,7 @@ const IdentifyDetail = () => {
 
               {/* Node Details Panel */}
               {selectedNode && (
-                <div className="absolute top-16 right-4 w-[400px] bg-white border border-slate-200 shadow-xl z-20 flex flex-col max-h-[calc(100%-80px)] overflow-hidden">
+                <div className="absolute top-16 right-4 w-[700px] bg-white border border-slate-200 shadow-xl z-20 flex flex-col max-h-[calc(100%-80px)] overflow-hidden">
                   <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50">
                     <h4 className="font-display text-sm font-bold uppercase tracking-widest text-blue-600">
                       Proses Split Node
@@ -402,38 +402,147 @@ const IdentifyDetail = () => {
                     </div>
 
                     {selectedNode.type === 'decision' && selectedNode.evaluated_features && (
-                      <div>
-                        <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2">
-                          Evaluasi Kandidat Fitur (m_features = {selectedNode.m_features_evaluated})
-                        </p>
-                        <div className="border border-slate-200 rounded overflow-x-auto">
-                          <table className="w-full text-left border-collapse">
-                            <thead>
-                              <tr className="bg-slate-100 font-mono text-[9px] uppercase tracking-widest text-slate-500">
-                                <th className="p-2 border-b border-slate-200">Fitur</th>
-                                <th className="p-2 border-b border-slate-200">Weighted Gini</th>
-                                <th className="p-2 border-b border-slate-200">Gini Gain</th>
-                              </tr>
-                            </thead>
-                            <tbody className="font-mono text-[10px]">
-                              {selectedNode.evaluated_features.map((ef, idx) => (
-                                <tr key={idx} className={`border-b border-slate-100 last:border-0 ${ef.is_best ? 'bg-blue-50/50' : 'bg-white'}`}>
-                                  <td className="p-2">
-                                    <div className="flex items-center gap-1">
-                                      {ef.is_best && <span className="text-blue-500" title="Selected Best Feature">★</span>}
-                                      <span className="truncate max-w-[120px] uppercase block" title={ef.feature_name}>{ef.feature_name}</span>
-                                    </div>
-                                  </td>
-                                  <td className="p-2 text-slate-600">{ef.skipped ? '-' : ef.weighted_gini}</td>
-                                  <td className="p-2 text-slate-800 font-bold">{ef.skipped ? '-' : ef.gini_gain}</td>
+                      <div className="mt-6 border-t border-slate-200 pt-4 space-y-6">
+                        {/* STEP 1: EVALUASI KANDIDAT FITUR */}
+                        <div>
+                          <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-3">
+                            1. Evaluasi Kandidat Fitur (m_features = {selectedNode.m_features_evaluated})
+                          </p>
+                          <div className="border border-slate-200 overflow-x-auto rounded">
+                            <table className="w-full text-left border-collapse text-center">
+                              <thead>
+                                <tr className="bg-slate-100 font-mono text-[9px] uppercase tracking-widest text-slate-500 border-b border-slate-200">
+                                  <th className="p-2 border-r border-slate-200 align-middle">Atribut</th>
+                                  <th className="p-2 border-r border-slate-200 align-middle">Kondisi<br/>Split</th>
+                                  <th className="p-2 border-r border-slate-200 align-middle">Jumlah</th>
+                                  {selectedNode.gini_detail?.class_breakdown?.map(c => (
+                                    <th key={c.class} className="p-2 border-r border-slate-200 align-middle" title={c.class}>
+                                      {c.class.substring(0, 3)}..
+                                    </th>
+                                  ))}
+                                  <th className="p-2 align-middle">Gini Node</th>
                                 </tr>
-                              ))}
-                            </tbody>
-                          </table>
+                              </thead>
+                              <tbody className="font-mono text-[10px]">
+                                {/* Row Total (Parent) */}
+                                <tr className="border-b border-slate-200 bg-slate-50 font-bold">
+                                  <td className="p-2 border-r border-slate-200">Total (Parent)</td>
+                                  <td className="p-2 border-r border-slate-200">-</td>
+                                  <td className="p-2 border-r border-slate-200">{selectedNode.n_samples}</td>
+                                  {selectedNode.gini_detail?.class_breakdown?.map(c => (
+                                    <td key={c.class} className="p-2 border-r border-slate-200 text-slate-500">{c.count}</td>
+                                  ))}
+                                  <td className="p-2">{selectedNode.gini}</td>
+                                </tr>
+                                
+                                {/* Evaluated Features Rows */}
+                                {selectedNode.evaluated_features.map((ef, idx) => (
+                                  <React.Fragment key={idx}>
+                                    <tr className={`border-b border-slate-100 ${ef.is_best ? 'bg-blue-50/30' : 'bg-white'}`}>
+                                      <td rowSpan={2} className={`p-2 border-r border-slate-200 align-middle font-bold ${ef.is_best ? 'text-blue-600' : 'text-slate-600'}`}>
+                                        <div className="flex flex-col items-center justify-center gap-1">
+                                          <span className="text-center">{ef.feature_name}</span>
+                                        </div>
+                                      </td>
+                                      <td className="p-2 border-r border-slate-200 border-b border-slate-100">0 (TIDAK)</td>
+                                      <td className="p-2 border-r border-slate-200 border-b border-slate-100">{ef.n_left}</td>
+                                      {selectedNode.gini_detail?.class_breakdown?.map(c => (
+                                        <td key={c.class} className="p-2 border-r border-slate-200 border-b border-slate-100">
+                                          {ef.class_counts_left?.[c.class] || 0}
+                                        </td>
+                                      ))}
+                                      <td className="p-2 border-b border-slate-100">{ef.gini_left}</td>
+                                    </tr>
+                                    <tr className={`border-b border-slate-200 ${ef.is_best ? 'bg-blue-50/30' : 'bg-white'}`}>
+                                      <td className="p-2 border-r border-slate-200">1 (YA)</td>
+                                      <td className="p-2 border-r border-slate-200">{ef.n_right}</td>
+                                      {selectedNode.gini_detail?.class_breakdown?.map(c => (
+                                        <td key={c.class} className="p-2 border-r border-slate-200">
+                                          {ef.class_counts_right?.[c.class] || 0}
+                                        </td>
+                                      ))}
+                                      <td className="p-2">{ef.gini_right}</td>
+                                    </tr>
+                                  </React.Fragment>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
                         </div>
-                        <p className="font-mono text-[9px] text-slate-400 mt-2 leading-relaxed">
-                          Fitur dengan Gini Gain tertinggi akan dipilih sebagai pemisah node ini (Threshold ≤ 0.5).
-                        </p>
+
+                        {/* STEP 2: WEIGHTED GINI */}
+                        <div>
+                          <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2">
+                            2. Weighted Feature Gini
+                          </p>
+                          <div className="bg-slate-50 border border-slate-200 p-3 mb-3 rounded">
+                            <p className="font-mono text-xs text-slate-700">
+                              <span className="font-bold text-slate-500">Formula:</span> Gini(A) = (N_left / N_parent) * Gini_left + (N_right / N_parent) * Gini_right
+                            </p>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3">
+                            {selectedNode.evaluated_features.map((ef, idx) => (
+                              <div key={idx} className={`border border-slate-200 p-3 rounded ${ef.is_best ? 'bg-blue-50/30 border-blue-200' : 'bg-white'}`}>
+                                <p className="font-display font-bold text-xs text-slate-700 mb-2">{ef.feature_name}</p>
+                                {ef.skipped ? (
+                                  <p className="font-mono text-xs text-slate-500">Skipped (No variance)</p>
+                                ) : (
+                                  <p className="font-mono text-xs text-slate-800">
+                                    Gini = <span className="font-bold">{ef.weighted_gini}</span>
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* STEP 3: GINI GAIN */}
+                        <div>
+                          <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2">
+                            3. Feature Gini Gain
+                          </p>
+                          <div className="bg-slate-50 border border-slate-200 p-3 mb-3 rounded">
+                            <p className="font-mono text-xs text-slate-700">
+                              <span className="font-bold text-slate-500">Formula:</span> Gain(S, A) = Gini(Node) - Gini(A)
+                            </p>
+                          </div>
+                          <div className="space-y-2">
+                            {selectedNode.evaluated_features.map((ef, idx) => (
+                              <div key={idx} className={`flex justify-between items-center border border-slate-200 p-3 rounded ${ef.is_best ? 'bg-blue-50/30 border-blue-200' : 'bg-white'}`}>
+                                <span className="font-display font-bold text-xs text-slate-700">{ef.feature_name}</span>
+                                {ef.skipped ? (
+                                  <span className="font-mono text-xs text-slate-500">-</span>
+                                ) : (
+                                  <span className="font-mono text-xs text-slate-600">
+                                    {selectedNode.gini} - {ef.weighted_gini} = <span className="font-bold text-blue-600 px-2 py-1 bg-blue-100 rounded ml-2">Gain: {ef.gini_gain}</span>
+                                  </span>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* STEP 4: FEATURE SELECTION DECISION */}
+                        <div>
+                          <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2">
+                            4. Feature Selection Decision
+                          </p>
+                          <div className="bg-blue-50 border border-blue-200 p-4 rounded text-center">
+                            {(() => {
+                              const bestFeature = selectedNode.evaluated_features.find(ef => ef.is_best);
+                              if (bestFeature) {
+                                return (
+                                  <p className="font-mono text-xs text-slate-700 leading-relaxed">
+                                    Atribut <span className="font-bold text-blue-700">{bestFeature.feature_name}</span> menghasilkan Gini Gain tertinggi (<span className="font-bold text-blue-700">{bestFeature.gini_gain}</span>).<br/>
+                                    Oleh karena itu, atribut ini dipilih sebagai pemisah (node) optimal untuk subset data ini.
+                                  </p>
+                                );
+                              }
+                              return <p className="font-mono text-xs text-slate-700">Tidak ada fitur yang valid untuk dipisah.</p>;
+                            })()}
+                          </div>
+                        </div>
+
                       </div>
                     )}
                     
