@@ -25,6 +25,7 @@ const AppLayout = ({ children }) => {
   const navLinks = [
     { path: '/dashboard', label: 'Home' },
     { path: '/dataset', label: 'Dataset' },
+    { path: '/evaluation', label: 'Evaluasi Model' },
     { path: '/identify', label: 'Identifikasi' },
     { path: '/history', label: 'Riwayat' },
   ];
