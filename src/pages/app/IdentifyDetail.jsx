@@ -65,7 +65,7 @@ const IdentifyDetail = () => {
             bgColor =  '#dc2626'; //red for leaves
             text = n.data.label;
           } else {
-            text = `${n.data.feature_name}\n≤ 0.5`;
+            text = n.data.feature_name;
           }
 
           return {

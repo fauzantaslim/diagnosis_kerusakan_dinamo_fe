@@ -6,6 +6,7 @@ import Dashboard from './pages/app/Dashboard';
 import Identify from './pages/app/Identify';
 import IdentifyDetail from './pages/app/IdentifyDetail';
 import History from './pages/app/History';
+import Dataset from './pages/app/Dataset';
 import './App.css';
 
 // Route wrapper for protected pages (require login)
@@ -39,6 +40,7 @@ function App() {
         <Route path="/identify" element={<ProtectedRoute><Identify /></ProtectedRoute>} />
         <Route path="/identify/detail/:sessionId" element={<ProtectedRoute><IdentifyDetail /></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
+        <Route path="/dataset" element={<ProtectedRoute><Dataset /></ProtectedRoute>} />
         
         {/* Default redirect to login for now */}
         <Route path="/" element={<Navigate to="/login" replace />} />
