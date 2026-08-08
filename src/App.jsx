@@ -10,10 +10,30 @@ import Dataset from './pages/app/Dataset';
 import Evaluation from './pages/app/Evaluation';
 import './App.css';
 
+// Helper to check token expiration
+const isTokenExpired = (token) => {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    // payload.exp is in seconds
+    if (payload.exp && payload.exp * 1000 < Date.now()) {
+      return true;
+    }
+    return false;
+  } catch (e) {
+    return true; // invalid token
+  }
+};
+
 // Route wrapper for protected pages (require login)
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('access_token');
-  if (!token) {
+  
+  if (!token || isTokenExpired(token)) {
+    // If expired, clear storage and redirect
+    if (token) {
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('user');
+    }
     return <Navigate to="/login" replace />;
   }
   return children;
@@ -22,7 +42,7 @@ const ProtectedRoute = ({ children }) => {
 // Route wrapper for auth pages (hide if already logged in)
 const AuthRoute = ({ children }) => {
   const token = localStorage.getItem('access_token');
-  if (token) {
+  if (token && !isTokenExpired(token)) {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
