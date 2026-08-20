@@ -1,5 +1,47 @@
 import React, { useState } from 'react';
 
+/**
+ * @fileoverview Komponen input form (Input) yang dapat digunakan kembali dengan
+ * label terintegrasi, dekorasi visual focus, dan dukungan toggle visibilitas password.
+ * @module components/ui/Input
+ */
+
+/**
+ * Komponen Input yang dapat dikustomisasi untuk berbagai jenis field form.
+ *
+ * Fitur utama:
+ * - Label yang terintegrasi di atas field
+ * - Dekorasi sudut (corner lines) yang muncul saat field difokus
+ * - Toggle tampilkan/sembunyikan password (otomatis aktif untuk `type="password"`)
+ * - Dukungan semua atribut native HTML input
+ *
+ * @component
+ * @param {object}  props               - Props komponen.
+ * @param {string}  props.name          - Nama field (juga digunakan sebagai `id` dan `htmlFor` label).
+ * @param {string}  props.label         - Teks label yang ditampilkan di atas input.
+ * @param {string}  [props.type='text'] - Tipe native HTML input. Gunakan `'password'` untuk mengaktifkan toggle.
+ * @param {boolean} [props.required=true] - Jika `true`, menampilkan tanda asterisk (*) merah pada label.
+ * @param {string|number} props.value   - Nilai terkontrol (controlled) dari input.
+ * @param {Function} props.onChange     - Handler perubahan nilai input.
+ * @param {number|string} [props.step]  - Atribut `step` untuk input numerik.
+ * @param {number|string} [props.min]   - Nilai minimum untuk input numerik.
+ * @param {number|string} [props.max]   - Nilai maksimum untuk input numerik.
+ * @param {...*}    props               - Atribut HTML input lainnya (misalnya `placeholder`, `autoComplete`).
+ * @returns {JSX.Element} Kontainer input dengan label dan elemen input yang diberi gaya.
+ *
+ * @example
+ * // Input teks biasa
+ * <Input name="username" label="Username" value={val} onChange={handleChange} />
+ *
+ * @example
+ * // Input password dengan toggle visibilitas
+ * <Input name="password" label="Password" type="password" value={val} onChange={handleChange} />
+ *
+ * @example
+ * // Input numerik dengan batas nilai
+ * <Input name="daya" label="Daya (HP)" type="number" min="0" step="0.5"
+ *   value={val} onChange={handleChange} required={false} />
+ */
 const Input = ({ name, label, type = 'text', required = true, value, onChange, step, min, max, ...props }) => {
   const [show, setShow] = useState(false);
   const isPassword = type === 'password';

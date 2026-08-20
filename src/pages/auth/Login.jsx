@@ -4,6 +4,32 @@ import AuthLayout from '../../layouts/AuthLayout';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 
+/**
+ * @fileoverview Halaman Login — form autentikasi untuk masuk ke sistem.
+ * @module pages/auth/Login
+ */
+
+/**
+ * Halaman Login dengan form username dan password.
+ *
+ * Alur kerja:
+ * 1. User mengisi username dan password
+ * 2. Form dikirim ke `POST /auth/login` (backend Flask)
+ * 3. Jika berhasil: JWT token dan data user disimpan ke `localStorage`,
+ *    kemudian user diarahkan ke `/dashboard` (atau `data.redirect`)
+ * 4. Jika gagal: pesan error ditampilkan di banner merah
+ *
+ * Token yang disimpan:
+ * - `localStorage['access_token']` — JWT token untuk otorisasi API
+ * - `localStorage['current_user']` — objek data user (JSON string)
+ *
+ * @component
+ * @returns {JSX.Element} Halaman login dalam {@link AuthLayout} dengan form autentikasi.
+ *
+ * @example
+ * // Diakses melalui route /login
+ * // Dijaga oleh AuthRoute (redirect ke /dashboard jika sudah login)
+ */
 const Login = () => {
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [error, setError] = useState('');

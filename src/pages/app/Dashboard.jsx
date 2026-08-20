@@ -3,6 +3,32 @@ import { Link } from 'react-router-dom';
 import AppLayout from '../../layouts/AppLayout';
 import Button from '../../components/ui/Button';
 
+/**
+ * @fileoverview Halaman Dashboard — halaman utama setelah login.
+ * Menampilkan pesan sambutan dan ringkasan histori identifikasi terbaru.
+ * @module pages/app/Dashboard
+ */
+
+/**
+ * @typedef {object} HistoryItem
+ * @property {number} id              - ID unik riwayat identifikasi.
+ * @property {string} tanggal         - Timestamp identifikasi (ISO string).
+ * @property {string} diagnosis       - Hasil diagnosis (contoh: "Motor Normal", "Kerusakan Bearing").
+ * @property {string} confidence_pct  - Persentase confidence model (contoh: "92.50%").
+ */
+
+/**
+ * Halaman Dashboard yang menampilkan sambutan dan histori identifikasi terbaru.
+ *
+ * Mengambil data histori dari API `GET /api/history` (endpoint backend Flask)
+ * menggunakan JWT token dari `localStorage['access_token']`.
+ * Data ditampilkan dalam tabel dengan status diagnosis berwarna:
+ * - Hijau untuk "Normal" / "Motor Normal"
+ * - Merah untuk kondisi kerusakan lainnya
+ *
+ * @component
+ * @returns {JSX.Element} Halaman dashboard dengan welcome section dan tabel histori terbaru.
+ */
 const Dashboard = () => {
   const [recentHistory, setRecentHistory] = useState([]);
 

@@ -4,6 +4,50 @@ import AppLayout from '../../layouts/AppLayout';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 
+/**
+ * @fileoverview Halaman Riwayat Identifikasi — menampilkan semua log identifikasi
+ * yang pernah dilakukan dengan fitur filter tanggal, paginasi, dan detail modal.
+ * @module pages/app/History
+ */
+
+/**
+ * @typedef {object} HistoryListItem
+ * @property {number} id             - ID unik riwayat.
+ * @property {string} tanggal        - Timestamp identifikasi (ISO string).
+ * @property {string} diagnosis      - Hasil diagnosis.
+ * @property {string} confidence_pct - Persentase confidence model.
+ */
+
+/**
+ * @typedef {object} HistoryDetail
+ * @property {number}   id                    - ID unik riwayat.
+ * @property {string}   tanggal               - Timestamp identifikasi.
+ * @property {string}   diagnosis             - Hasil diagnosis.
+ * @property {string}   confidence_pct        - Confidence score.
+ * @property {number|null} daya               - Daya motor dalam HP.
+ * @property {number|null} jumlah_pole        - Jumlah pole motor.
+ * @property {number|null} kecepatan_putaran_rpm - Kecepatan putaran dalam RPM.
+ * @property {string[]} gejala_aktif          - Daftar nama gejala yang teridentifikasi.
+ */
+
+/**
+ * Halaman Riwayat Identifikasi dengan tabel data, filter, paginasi, dan detail modal.
+ *
+ * Fitur-fitur halaman:
+ * - **Filter tanggal** (start date & end date) untuk menyaring riwayat
+ * - **Tabel paginasi** dengan opsi jumlah item per halaman (8, 15, 20, 50)
+ * - **Modal detail** yang menampilkan informasi lengkap per sesi identifikasi
+ * - **Hapus riwayat** dengan konfirmasi
+ * - Badge warna diagnosis: hijau untuk "Motor Normal", merah untuk kerusakan
+ *
+ * Endpoint API:
+ * - `GET  http://127.0.0.1:5000/history/api` — daftar riwayat (dengan paginasi & filter)
+ * - `GET  http://127.0.0.1:5000/history/api/:id` — detail satu riwayat
+ * - `DELETE http://127.0.0.1:5000/history/api/:id` — hapus riwayat
+ *
+ * @component
+ * @returns {JSX.Element} Halaman riwayat dengan tabel, filter, paginasi, dan modal detail.
+ */
 const History = () => {
   const [history, setHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(false);

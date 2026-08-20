@@ -2,6 +2,56 @@ import React, { useState } from 'react';
 import AppLayout from '../../layouts/AppLayout';
 import Button from '../../components/ui/Button';
 
+/**
+ * @fileoverview Halaman Evaluasi Model — menjalankan GridSearchCV dan menampilkan
+ * metrik performa model Random Forest secara komprehensif.
+ * @module pages/app/Evaluation
+ */
+
+/**
+ * @typedef {object} ClassMetric
+ * @property {string} class     - Nama kelas/label.
+ * @property {string} precision - Precision dalam persen.
+ * @property {string} recall    - Recall dalam persen.
+ * @property {string} f1_score  - F1-Score dalam persen.
+ */
+
+/**
+ * @typedef {object} ConfusionMatrixRow
+ * @property {string} true_class             - Nama kelas aktual (true label).
+ * @property {Object.<string, number>} predictions - Prediksi per kelas (key = nama kelas, value = count).
+ */
+
+/**
+ * @typedef {object} EvaluationResult
+ * @property {boolean} success               - Status keberhasilan evaluasi.
+ * @property {number}  n_total               - Total sampel data.
+ * @property {number}  n_train               - Jumlah sampel training (80%).
+ * @property {number}  n_test                - Jumlah sampel testing (20%).
+ * @property {string}  accuracy              - Akurasi model dalam persen.
+ * @property {Object.<string, *>} best_parameters - Parameter optimal dari GridSearchCV.
+ * @property {string[]} classes              - Daftar nama kelas.
+ * @property {ConfusionMatrixRow[]} confusion_matrix - Data confusion matrix.
+ * @property {ClassMetric[]} class_metrics   - Metrik per kelas (precision, recall, F1).
+ */
+
+/**
+ * Halaman Evaluasi Model untuk menguji dan mengevaluasi performa Random Forest.
+ *
+ * Fitur-fitur halaman:
+ * - **Trigger GridSearchCV** melalui tombol "Jalankan Pengujian"
+ * - **Informasi split data** 80:20 (training/testing)
+ * - **Parameter optimal** hasil GridSearchCV
+ * - **Overall accuracy** dalam format besar
+ * - **Confusion Matrix** interaktif dengan highlight diagonal
+ * - **Metrik per kelas** (Precision, Recall, F1-Score)
+ * - **SHAP Summary Plot** sebagai gambar dari endpoint backend
+ *
+ * Endpoint API: `GET http://127.0.0.1:5000/api/evaluation/run`
+ *
+ * @component
+ * @returns {JSX.Element} Halaman evaluasi dengan panel kontrol dan section hasil metrik.
+ */
 const Evaluation = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);

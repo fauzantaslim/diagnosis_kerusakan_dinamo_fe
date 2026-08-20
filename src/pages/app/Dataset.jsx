@@ -3,6 +3,48 @@ import AppLayout from '../../layouts/AppLayout';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 
+/**
+ * @fileoverview Halaman manajemen Dataset — CRUD data latih untuk model Random Forest.
+ * Mendukung operasi tambah, edit, hapus, lihat detail, dan import dari file Excel/CSV.
+ * @module pages/app/Dataset
+ */
+
+/**
+ * @typedef {object} DatasetRow
+ * @property {number}  id                                - ID unik data.
+ * @property {string}  label                             - Kelas/label kerusakan.
+ * @property {number|string} [daya]                      - Daya motor dalam HP (opsional).
+ * @property {number|string} [jumlah_pole]               - Jumlah pole motor (opsional).
+ * @property {0|1} suara_bising_abnormal                 - Fitur gejala (0 = tidak, 1 = ya).
+ * @property {0|1} bau_hangus                            - Fitur gejala.
+ * @property {0|1} indikasi_overheating                  - Fitur gejala.
+ * @property {0|1} putaran_poros_seret                   - Fitur gejala.
+ * @property {0|1} getaran_berlebih                      - Fitur gejala.
+ * @property {0|1} terminal_overheating                  - Fitur gejala.
+ * @property {0|1} kipas_pendingin_rusak                 - Fitur gejala.
+ * @property {0|1} cooling_duct_tersumbat                - Fitur gejala.
+ * @property {0|1} resistansi_isolasi_tidak_seimbang     - Fitur gejala.
+ * @property {0|1} resistansi_winding_tidak_seimbang     - Fitur gejala.
+ * @property {0|1} arus_antar_fasa_tidak_seimbang        - Fitur gejala.
+ */
+
+/**
+ * @typedef {object} PaginationState
+ * @property {number} page       - Halaman aktif saat ini (dimulai dari 1).
+ * @property {number} perPage    - Jumlah item per halaman.
+ * @property {number} total      - Total item di database.
+ * @property {number} totalPages - Total halaman yang tersedia.
+ */
+
+/**
+ * @typedef {object} ImportResult
+ * @property {boolean} success    - Status keberhasilan import.
+ * @property {string}  message    - Pesan hasil import.
+ * @property {number}  [imported] - Jumlah baris yang berhasil diimport.
+ * @property {number}  [skipped]  - Jumlah baris yang dilewati.
+ * @property {Array<{row: number, reason: string}>} [errors] - Detail error per baris.
+ */
+
 const API = 'http://127.0.0.1:5000/api/dataset';
 
 const FEATURE_LABELS = [
@@ -36,6 +78,22 @@ const emptyForm = () => ({
   label: '',
 });
 
+/**
+ * Halaman manajemen Dataset untuk data latih model Random Forest.
+ *
+ * Fitur-fitur halaman:
+ * - **Tabel paginasi** dengan data latih dan fitur gejala dalam format badge
+ * - **Pencarian** berdasarkan label/kelas kerusakan
+ * - **Modal Create/Edit** dengan form lengkap fitur gejala (checkbox) dan spesifikasi
+ * - **Modal View** untuk melihat detail data tanpa mengedit
+ * - **Modal Import** untuk mengunggah file `.xlsx` atau `.csv`
+ *
+ * Semua operasi menggunakan JWT token dari `localStorage['access_token']`.
+ * Base URL API: `http://127.0.0.1:5000/api/dataset`
+ *
+ * @component
+ * @returns {JSX.Element} Halaman manajemen dataset dengan tabel, pencarian, dan modal CRUD.
+ */
 const Dataset = () => {
   const [data, setData]         = useState([]);
   const [isLoading, setIsLoading] = useState(false);

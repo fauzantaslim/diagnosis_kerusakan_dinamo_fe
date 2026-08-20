@@ -4,6 +4,63 @@ import AppLayout from '../../layouts/AppLayout';
 import TreeVisualizer from '../../components/ui/TreeVisualizer';
 import Button from '../../components/ui/Button';
 
+/**
+ * @fileoverview Halaman Detail Perhitungan Identifikasi — menampilkan transparansi
+ * algoritma Random Forest per sesi: bootstrap sampling, visualisasi decision tree,
+ * voting mayoritas, dan kalkulasi SHAP value secara manual.
+ * @module pages/app/IdentifyDetail
+ */
+
+/**
+ * @typedef {object} SessionData
+ * @property {boolean}  success         - Status keberhasilan fetch sesi.
+ * @property {string}   diagnosis       - Hasil diagnosis akhir sesi.
+ * @property {number}   n_trees         - Jumlah decision tree dalam ensemble.
+ * @property {Array<{tree_id: number, vote: string}>} votes - Voting per tree.
+ * @property {Object.<string, number>} majority_votes - Akumulasi vote per kelas.
+ * @property {object}   [shap_detail]   - Detail kalkulasi SHAP (lihat `SHAPDetail`).
+ */
+
+/**
+ * @typedef {object} SHAPDetail
+ * @property {number}   base_value        - Nilai base (prior) model.
+ * @property {Array<{feature: string, shap_value: number, abs_shap: number, importance_pct: string}>} shap_values
+ *   - SHAP value per fitur gejala.
+ * @property {{base_plus_shap: number, prediction: number}} validation - Validasi kalkulasi SHAP.
+ * @property {{n_features: number, n_subsets_per_feature: number, total_evaluations: number}} calculation_info
+ *   - Informasi evaluasi kalkulasi.
+ */
+
+/**
+ * @typedef {object} TreeState
+ * @property {import('../../components/ui/TreeVisualizer').FlowNode[]} nodes - Node untuk React Flow.
+ * @property {import('../../components/ui/TreeVisualizer').FlowEdge[]} edges - Edge untuk React Flow.
+ * @property {object}  [sampling_detail] - Detail bootstrap sampling untuk tree terpilih.
+ * @property {boolean} isLoading         - Status loading data tree.
+ * @property {string|null} error         - Pesan error jika fetch gagal.
+ */
+
+/**
+ * Halaman Detail Perhitungan yang menampilkan transparansi algoritma Random Forest.
+ *
+ * Data diambil berdasarkan `sessionId` dari URL params (`/identify/detail/:sessionId`).
+ *
+ * Fitur-fitur halaman:
+ * - **Bootstrap Sampling** — tabel sampel data acak (with replacement) per tree
+ * - **SHAP Value Manual** — tabel φ (phi) nilai per fitur dengan validasi matematis
+ * - **Voting Mayoritas** — distribusi vote setiap kelas dari semua tree
+ * - **Visualisasi Decision Tree** — canvas interaktif via {@link TreeVisualizer}
+ *   dengan pemilihan tree via dropdown
+ * - **Node Detail Panel** — detail kalkulasi split (Gini Impurity, Weighted Gini,
+ *   Gini Gain, Feature Selection) saat node diklik
+ *
+ * Endpoint API:
+ * - `GET /api/rf/trees/:sessionId`      — ringkasan sesi (voting, SHAP, n_trees)
+ * - `GET /api/rf/tree/:sessionId/:treeId` — data node & edge satu decision tree
+ *
+ * @component
+ * @returns {JSX.Element} Halaman detail perhitungan Random Forest dengan visualisasi interaktif.
+ */
 const IdentifyDetail = () => {
   const { sessionId } = useParams();
   const navigate = useNavigate();

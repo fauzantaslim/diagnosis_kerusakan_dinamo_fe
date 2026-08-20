@@ -2,6 +2,42 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 
+/**
+ * @fileoverview Layout utama aplikasi (AppLayout) yang menyediakan struktur halaman
+ * lengkap dengan navigasi header responsif, sidebar mobile, dan footer.
+ * @module layouts/AppLayout
+ */
+
+/**
+ * @typedef {object} NavLink
+ * @property {string} path  - Path URL tujuan navigasi.
+ * @property {string} label - Teks label yang ditampilkan di menu navigasi.
+ */
+
+/**
+ * Komponen layout utama untuk halaman-halaman yang memerlukan autentikasi.
+ *
+ * Menyediakan:
+ * - **Header** sticky dengan logo, navigasi desktop, info user, dan tombol logout.
+ * - **Sidebar mobile** slide-in dari kanan dengan backdrop overlay.
+ * - **Main content area** yang membungkus `children`.
+ * - **Footer** dengan informasi hak cipta.
+ *
+ * Data user (nama lengkap dan inisial) dibaca dari `localStorage['current_user']`.
+ * Logout akan menghapus `access_token` dan `current_user` dari `localStorage`
+ * kemudian mengarahkan ke halaman `/login`.
+ *
+ * @component
+ * @param {object}          props           - Props komponen.
+ * @param {React.ReactNode} props.children  - Konten halaman yang akan dirender di area utama.
+ * @returns {JSX.Element} Struktur halaman lengkap dengan header, sidebar, content, dan footer.
+ *
+ * @example
+ * <AppLayout>
+ *   <h1>Selamat Datang</h1>
+ *   <p>Konten halaman di sini.</p>
+ * </AppLayout>
+ */
 const AppLayout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();

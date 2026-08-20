@@ -1,6 +1,42 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
+/**
+ * @fileoverview Layout untuk halaman-halaman autentikasi (login & register).
+ * Menyediakan tampilan split dua kolom: visual branding di kiri dan form di kanan.
+ * @module layouts/AuthLayout
+ */
+
+/**
+ * Komponen layout dua kolom untuk halaman autentikasi.
+ *
+ * Struktur layout:
+ * - **Kolom kiri** — Panel visual branding dengan gambar dinamo, grid background,
+ *   dan efek ambient glow. Disembunyikan pada layar mobile (min-h-[35vh]).
+ * - **Kolom kanan** — Panel form dengan heading, subheading, konten children,
+ *   divider "Atau", dan link footer ke halaman auth lainnya.
+ *
+ * @component
+ * @param {object}          props               - Props komponen.
+ * @param {string}          props.heading       - Judul utama halaman (contoh: "SELAMAT DATANG").
+ * @param {string}          props.subheading    - Subjudul/deskripsi singkat di bawah heading.
+ * @param {React.ReactNode} props.children      - Konten form atau elemen lain di area kanan.
+ * @param {string}          props.footerText    - Teks deskripsi di bagian bawah form (sebelum link).
+ * @param {string}          props.footerUrl     - URL tujuan link di bagian bawah form.
+ * @param {string}          props.footerLinkText - Teks link di bagian bawah form.
+ * @returns {JSX.Element} Halaman split dua kolom untuk autentikasi.
+ *
+ * @example
+ * <AuthLayout
+ *   heading="SELAMAT DATANG"
+ *   subheading="Silahkan login untuk melanjutkan"
+ *   footerText="Belum memiliki akun?"
+ *   footerUrl="/register"
+ *   footerLinkText="Daftar Disini"
+ * >
+ *   <LoginForm />
+ * </AuthLayout>
+ */
 const AuthLayout = ({ heading, subheading, children, footerText, footerUrl, footerLinkText }) => {
   return (
     <div className="flex min-h-screen w-full flex-col lg:flex-row">

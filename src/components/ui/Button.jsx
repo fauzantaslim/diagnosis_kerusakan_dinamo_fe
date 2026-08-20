@@ -1,5 +1,41 @@
 import React from 'react';
 
+/**
+ * @fileoverview Komponen tombol (Button) yang dapat digunakan kembali dengan dukungan
+ * loading state, spinner animasi, dan ikon SVG opsional.
+ * @module components/ui/Button
+ */
+
+/**
+ * Komponen Button yang dapat dikustomisasi untuk berbagai kebutuhan aksi di UI.
+ *
+ * Tombol ini mendukung:
+ * - Loading state (menonaktifkan tombol dan menampilkan spinner opsional)
+ * - Injeksi ikon SVG melalui string HTML
+ * - Penyesuaian className tambahan
+ *
+ * @component
+ * @param {object}  props                   - Props komponen.
+ * @param {React.ReactNode} props.children  - Konten teks atau elemen di dalam tombol.
+ * @param {'button'|'submit'|'reset'} [props.type='submit'] - Tipe native HTML button.
+ * @param {string}  [props.className='']    - Kelas Tailwind/CSS tambahan untuk kustomisasi gaya.
+ * @param {string}  [props.id]              - ID unik untuk elemen tombol (berguna untuk testing/accessibility).
+ * @param {boolean} [props.showSpinner=false] - Jika `true`, spinner ditampilkan saat `isLoading` aktif.
+ * @param {boolean} [props.isLoading=false] - Jika `true`, tombol dinonaktifkan dan spinner (jika `showSpinner`) ditampilkan.
+ * @param {string}  [props.iconSvg]         - String HTML SVG yang dirender sebagai ikon di sisi kiri konten.
+ * @param {...*}    props                   - Props HTML button lainnya (misalnya `onClick`, `disabled`).
+ * @returns {JSX.Element} Elemen `<button>` yang telah diberi gaya.
+ *
+ * @example
+ * // Tombol submit standar
+ * <Button type="submit">Simpan</Button>
+ *
+ * @example
+ * // Tombol dengan loading state dan spinner
+ * <Button isLoading={isSubmitting} showSpinner={true}>
+ *   {isSubmitting ? 'Menyimpan...' : 'Simpan'}
+ * </Button>
+ */
 const Button = ({ children, type = 'submit', className = '', id, showSpinner = false, isLoading = false, iconSvg, ...props }) => {
   return (
     <button

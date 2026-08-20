@@ -4,6 +4,46 @@ import AppLayout from '../../layouts/AppLayout';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 
+/**
+ * @fileoverview Halaman Identifikasi Kerusakan — formulir input data dinamo untuk
+ * menjalankan prediksi menggunakan model Random Forest via API backend.
+ * @module pages/app/Identify
+ */
+
+/**
+ * @typedef {object} SymptomField
+ * @property {string} name  - Nama field/key untuk form state dan payload API.
+ * @property {string} label - Label tampilan untuk checkbox gejala.
+ */
+
+/**
+ * @typedef {object} IdentifyResult
+ * @property {boolean} success                          - Status keberhasilan prediksi.
+ * @property {string}  [diagnosis]                      - Nama kelas hasil diagnosis.
+ * @property {string}  [confidence_pct]                 - Persentase confidence model.
+ * @property {string}  [session_id]                     - ID sesi untuk navigasi ke halaman detail.
+ * @property {Array<{feature: string, shap_value: number, importance: number}>} [feature_importances]
+ *   - Kontribusi setiap fitur gejala berdasarkan nilai SHAP.
+ * @property {string}  [message]                        - Pesan error jika `success` false.
+ */
+
+/**
+ * Halaman Identifikasi Kerusakan Dinamo dengan form input dan panel hasil real-time.
+ *
+ * Alur kerja:
+ * 1. User mengisi spesifikasi mesin (daya, RPM, jumlah pole) — opsional
+ * 2. User memilih minimal satu gejala yang teridentifikasi (checkbox)
+ * 3. Form dikirim ke `POST /diagnosis/identify` dengan JWT token
+ * 4. Hasil prediksi ditampilkan di panel kanan:
+ *    - Nama diagnosis dan confidence score dengan progress bar
+ *    - Karakteristik penentu (SHAP values) per fitur
+ *    - Tombol "Lihat Detail Perhitungan" untuk navigasi ke {@link IdentifyDetail}
+ *
+ * Layout: dua kolom (form 3/5, hasil 2/5) pada layar besar; satu kolom pada mobile.
+ *
+ * @component
+ * @returns {JSX.Element} Halaman identifikasi dengan form gejala dan panel hasil diagnosis.
+ */
 const SYMPTOM_FIELDS = [
   { name: 'suara_bising_abnormal', label: 'Suara Bising Abnormal' },
   { name: 'bau_hangus', label: 'Bau Hangus' },

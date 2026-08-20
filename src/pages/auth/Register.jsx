@@ -4,6 +4,32 @@ import AuthLayout from '../../layouts/AuthLayout';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 
+/**
+ * @fileoverview Halaman Register — form pendaftaran akun baru untuk mengakses sistem.
+ * @module pages/auth/Register
+ */
+
+/**
+ * Halaman Register dengan form pendaftaran akun baru.
+ *
+ * Validasi client-side:
+ * - Password minimal 8 karakter
+ * - Password dan konfirmasi password harus identik
+ *
+ * Alur kerja:
+ * 1. User mengisi nama lengkap, username, password, dan konfirmasi password
+ * 2. Validasi dilakukan di sisi klien sebelum request ke server
+ * 3. Form dikirim ke `POST /auth/register` (backend Flask)
+ * 4. Jika berhasil: pesan sukses ditampilkan, lalu redirect ke `/login` (delay 800ms)
+ * 5. Jika gagal: pesan error ditampilkan di banner merah
+ *
+ * @component
+ * @returns {JSX.Element} Halaman registrasi dalam {@link AuthLayout} dengan form pendaftaran.
+ *
+ * @example
+ * // Diakses melalui route /register
+ * // Dijaga oleh AuthRoute (redirect ke /dashboard jika sudah login)
+ */
 const Register = () => {
   const [formData, setFormData] = useState({
     nama_lengkap: '',
