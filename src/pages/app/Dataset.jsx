@@ -98,6 +98,7 @@ const Dataset = () => {
   const [data, setData]         = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [search, setSearch]     = useState('');
+  const [splitFilter, setSplitFilter] = useState('');
   const [pagination, setPagination] = useState({ page: 1, perPage: 15, total: 0, totalPages: 1 });
 
   // Modal states
@@ -132,11 +133,11 @@ const Dataset = () => {
   };
 
   // ─── Fetch ──────────────────────────────────────────────────────────── //
-  const fetchData = async (page = 1, perPage = 15, s = search) => {
+  const fetchData = async (page = 1, perPage = 15, s = search, split = splitFilter) => {
     setIsLoading(true);
     try {
       const token = localStorage.getItem('access_token');
-      const url = `${API}?page=${page}&per_page=${perPage}${s ? `&search=${encodeURIComponent(s)}` : ''}`;
+      const url = `${API}?page=${page}&per_page=${perPage}${s ? `&search=${encodeURIComponent(s)}` : ''}${split ? `&split=${split}` : ''}`;
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       const json = await res.json();
       if (json.success) {
@@ -159,7 +160,7 @@ const Dataset = () => {
 
   const changePage = (delta) => {
     const p = pagination.page + delta;
-    if (p >= 1 && p <= pagination.totalPages) fetchData(p, pagination.perPage);
+    if (p >= 1 && p <= pagination.totalPages) fetchData(p, pagination.perPage, search, splitFilter);
   };
 
   // ─── Form helpers ────────────────────────────────────────────────────── //
@@ -211,7 +212,7 @@ const Dataset = () => {
       const json = await res.json();
       if (json.success) {
         closeModal();
-        fetchData(pagination.page, pagination.perPage);
+        fetchData(pagination.page, pagination.perPage, search, splitFilter);
       } else {
         setFormError(json.message || 'Terjadi kesalahan.');
       }
@@ -231,7 +232,7 @@ const Dataset = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       const json = await res.json();
-      if (json.success) fetchData(pagination.page, pagination.perPage);
+      if (json.success) fetchData(pagination.page, pagination.perPage, search, splitFilter);
       else alert(json.message);
     } catch {
       alert('Gagal menghapus.');
@@ -254,7 +255,7 @@ const Dataset = () => {
       });
       const json = await res.json();
       setImportResult(json);
-      if (json.success) fetchData(1, pagination.perPage);
+      if (json.success) fetchData(1, pagination.perPage, search, splitFilter);
     } catch {
       setImportResult({ success: false, message: 'Gagal terhubung ke server.' });
     } finally {
@@ -370,6 +371,23 @@ const Dataset = () => {
 
       {/* ── Search bar ──────────────────────────────────────────────────── */}
       <div className="mb-6 flex flex-col md:flex-row items-end gap-4 border border-slate-200 bg-slate-100/50 p-4">
+        <div className="w-full md:w-48">
+          <label className="block text-[10px] font-mono tracking-widest uppercase text-slate-500 mb-1.5 ml-1">
+            Filter Data
+          </label>
+          <select
+            className="w-full px-3 py-2 text-sm font-mono border border-slate-300 bg-white text-slate-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all rounded-none"
+            value={splitFilter}
+            onChange={(e) => {
+              setSplitFilter(e.target.value);
+              fetchData(1, pagination.perPage, search, e.target.value);
+            }}
+          >
+            <option value="">Semua Data</option>
+            <option value="train">Data Training (80%)</option>
+            <option value="test">Data Testing (20%)</option>
+          </select>
+        </div>
         <div className="flex-1">
           <Input
             name="search"
@@ -378,17 +396,17 @@ const Dataset = () => {
             required={false}
             value={search}
             onChange={e => setSearch(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && fetchData(1, pagination.perPage, search)}
+            onKeyDown={e => e.key === 'Enter' && fetchData(1, pagination.perPage, search, splitFilter)}
           />
         </div>
         <div className="flex gap-3 w-full md:w-auto">
           <div className="flex-1 md:flex-none md:w-32">
-            <Button type="button" onClick={() => fetchData(1, pagination.perPage, search)} className="border !border-blue-600/50 !py-2 !px-4 !text-xs">
+            <Button type="button" onClick={() => fetchData(1, pagination.perPage, search, splitFilter)} className="border !border-blue-600/50 !py-2 !px-4 !text-xs">
               Cari
             </Button>
           </div>
           <div className="flex-1 md:flex-none md:w-32">
-            <Button type="button" onClick={() => { setSearch(''); fetchData(1, pagination.perPage, ''); }} className="border !bg-white !text-slate-600 !border-slate-400 hover:!border-slate-800 !py-2 !px-4 !text-xs">
+            <Button type="button" onClick={() => { setSearch(''); setSplitFilter(''); fetchData(1, pagination.perPage, '', ''); }} className="border !bg-white !text-slate-600 !border-slate-400 hover:!border-slate-800 !py-2 !px-4 !text-xs">
               Reset
             </Button>
           </div>
