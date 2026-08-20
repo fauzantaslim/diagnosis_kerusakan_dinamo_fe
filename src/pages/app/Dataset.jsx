@@ -114,6 +114,23 @@ const Dataset = () => {
   const [importLoading, setImportLoading] = useState(false);
   const fileInputRef = useRef(null);
 
+  // Split info state
+  const [splitInfo, setSplitInfo] = useState(null);
+
+  // ─── Fetch split info ────────────────────────────────────────────────── //
+  const fetchSplitInfo = async () => {
+    try {
+      const token = localStorage.getItem('access_token');
+      const res  = await fetch(`${API}/split-info`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const json = await res.json();
+      if (json.success) setSplitInfo(json);
+    } catch (err) {
+      console.error('Gagal fetch split info:', err);
+    }
+  };
+
   // ─── Fetch ──────────────────────────────────────────────────────────── //
   const fetchData = async (page = 1, perPage = 15, s = search) => {
     setIsLoading(true);
@@ -138,7 +155,7 @@ const Dataset = () => {
     }
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => { fetchData(); fetchSplitInfo(); }, []);
 
   const changePage = (delta) => {
     const p = pagination.page + delta;
@@ -296,6 +313,60 @@ const Dataset = () => {
           </div>
         </div>
       </section>
+
+      {/* ── Split Info Cards ─────────────────────────────────────────────── */}
+      {splitInfo && (
+        <section className="mb-6">
+          <div className="grid grid-cols-3 gap-3 mb-3">
+            {/* Total */}
+            <div className="border border-slate-200 bg-white p-4 flex flex-col gap-1 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-1 h-full bg-slate-400" />
+              <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400 pl-3">Total Data</span>
+              <span className="font-display text-3xl font-bold text-slate-800 pl-3">{splitInfo.n_total}</span>
+              <span className="font-mono text-[10px] text-slate-400 pl-3">rekord</span>
+            </div>
+            {/* Training */}
+            <div className="border border-blue-200 bg-blue-50 p-4 flex flex-col gap-1 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-1 h-full bg-blue-600" />
+              <span className="font-mono text-[10px] uppercase tracking-widest text-blue-500 pl-3">Training (80%)</span>
+              <span className="font-display text-3xl font-bold text-blue-700 pl-3">{splitInfo.n_train}</span>
+              <span className="font-mono text-[10px] text-blue-400 pl-3">{splitInfo.train_pct}% dari total</span>
+            </div>
+            {/* Testing */}
+            <div className="border border-emerald-200 bg-emerald-50 p-4 flex flex-col gap-1 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500" />
+              <span className="font-mono text-[10px] uppercase tracking-widest text-emerald-600 pl-3">Testing (20%)</span>
+              <span className="font-display text-3xl font-bold text-emerald-700 pl-3">{splitInfo.n_test}</span>
+              <span className="font-mono text-[10px] text-emerald-500 pl-3">{splitInfo.test_pct}% dari total</span>
+            </div>
+          </div>
+
+          {/* Distribusi kelas */}
+          <div className="border border-slate-200 bg-white p-4">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-slate-400 mb-3">Distribusi Kelas (Training)</p>
+            <div className="flex flex-col gap-1.5">
+              {splitInfo.classes.map((cls) => {
+                const count = splitInfo.class_dist_train[cls] ?? 0;
+                const pct   = splitInfo.n_train > 0 ? Math.round((count / splitInfo.n_train) * 100) : 0;
+                return (
+                  <div key={cls} className="flex items-center gap-3">
+                    <span className="font-mono text-[10px] text-slate-600 w-52 truncate shrink-0">{cls}</span>
+                    <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-blue-500 rounded-full transition-all duration-500"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="font-mono text-[10px] text-slate-500 w-14 text-right shrink-0">
+                      {count} <span className="text-slate-300">({pct}%)</span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ── Search bar ──────────────────────────────────────────────────── */}
       <div className="mb-6 flex flex-col md:flex-row items-end gap-4 border border-slate-200 bg-slate-100/50 p-4">
