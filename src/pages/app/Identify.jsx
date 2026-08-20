@@ -234,17 +234,31 @@ const Identify = () => {
                         Karakteristik Penentu (SHAP)
                       </h4>
                       <div className="space-y-2">
-                        {result.feature_importances.map((item, idx) => (
-                          <div key={idx} className="flex items-center gap-2">
-                            <span className="font-mono text-[10px] text-slate-800 tracking-wider w-36 truncate uppercase flex-shrink-0">
-                              {item.feature}
-                            </span>
-                            <div className="flex-grow bg-white h-1.5 rounded-full overflow-hidden">
-                              <div className="h-full bg-blue-600 transition-all duration-700" style={{ width: `${item.importance}%` }}></div>
+                        {result.feature_importances.map((item, idx) => {
+                          const isPositive = item.shap_value >= 0;
+                          return (
+                            <div key={idx} className="flex items-center gap-2">
+                              <span className="font-mono text-[10px] text-slate-800 tracking-wider w-36 truncate uppercase flex-shrink-0" title={item.feature}>
+                                {item.feature}
+                              </span>
+                              <div className="flex-grow bg-white h-1.5 rounded-full overflow-hidden">
+                                <div 
+                                  className={`h-full transition-all duration-700 ${isPositive ? 'bg-green-500' : 'bg-red-500'}`} 
+                                  style={{ width: `${item.importance}%` }}
+                                ></div>
+                              </div>
+                              <div className="flex flex-col items-end w-12 flex-shrink-0">
+                                <span className={`font-mono text-[10px] ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
+                                  {isPositive ? '+' : ''}{item.shap_value?.toFixed(4)}
+                                </span>
+                              </div>
                             </div>
-                            <span className="font-mono text-[10px] text-blue-600 w-10 text-right">{item.importance}%</span>
-                          </div>
-                        ))}
+                          );
+                        })}
+                      </div>
+                      <div className="mt-4 flex justify-between font-mono text-[9px] text-slate-400 uppercase tracking-widest">
+                        <span><span className="inline-block w-2 h-2 bg-green-500 rounded-full mr-1"></span> Mendukung Prediksi</span>
+                        <span><span className="inline-block w-2 h-2 bg-red-500 rounded-full mr-1"></span> Melawan Prediksi</span>
                       </div>
                     </div>
                   )}

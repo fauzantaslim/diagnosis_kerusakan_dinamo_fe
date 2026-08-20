@@ -259,7 +259,81 @@ const IdentifyDetail = () => {
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* SHAP Manual Calculation Details */}
+          {sessionData?.shap_detail && (
+            <div className="border border-slate-200 bg-white p-6 relative overflow-hidden mt-6">
+              <div className="absolute top-0 left-0 w-1 h-full bg-purple-500"></div>
+              <div className="flex flex-col gap-6">
+                <div>
+                  <h3 className="font-display text-sm font-bold uppercase tracking-widest text-purple-600 mb-2">
+                    Exact Shapley Value (SHAP) Calculation
+                  </h3>
+                  <p className="font-mono text-[10px] text-slate-500 mb-4 leading-relaxed bg-slate-50 p-3 border border-slate-100">
+                    Nilai SHAP dihitung secara manual dan matematis menggunakan rumus teori permainan koalisi. 
+                    Mengevaluasi {sessionData.shap_detail.calculation_info?.n_subsets_per_feature || 1024} kombinasi subset 
+                    untuk setiap {sessionData.shap_detail.calculation_info?.n_features || 11} gejala (Total {sessionData.shap_detail.calculation_info?.total_evaluations || 22528} evaluasi pohon).
+                  </p>
+                </div>
+
+                <div className="flex flex-col md:flex-row gap-6">
+                  {/* Validation Math */}
+                  <div className="md:w-1/3 space-y-3 bg-purple-50/50 p-4 border border-purple-100">
+                    <h4 className="font-mono text-[10px] font-bold text-purple-800 uppercase tracking-widest border-b border-purple-200 pb-2">
+                      Validasi SHAP
+                    </h4>
+                    <div className="flex justify-between items-center text-xs font-mono">
+                      <span className="text-slate-500">Base Value (Prior)</span>
+                      <span className="font-bold">{sessionData.shap_detail.base_value?.toFixed(4)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-xs font-mono">
+                      <span className="text-slate-500">Σ SHAP Values</span>
+                      <span className="font-bold">
+                        {sessionData.shap_detail.shap_values ? 
+                          sessionData.shap_detail.shap_values.reduce((sum, item) => sum + item.shap_value, 0).toFixed(4) 
+                          : '0.0000'}
+                      </span>
+                    </div>
+                    <div className="border-t border-purple-200 pt-2 flex justify-between items-center text-sm font-mono font-bold text-purple-700">
+                      <span>Total Probabilitas</span>
+                      <span>{sessionData.shap_detail.validation?.base_plus_shap?.toFixed(4)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-[10px] font-mono mt-1">
+                      <span className="text-slate-400">Prediksi Aktual Tree</span>
+                      <span className="text-slate-500">{sessionData.shap_detail.validation?.prediction?.toFixed(4)}</span>
+                    </div>
+                  </div>
+
+                  {/* Feature SHAP Values */}
+                  <div className="md:w-2/3 border border-slate-200 rounded overflow-hidden">
+                    <table className="w-full text-left border-collapse">
+                      <thead className="bg-slate-50">
+                        <tr className="font-mono text-[9px] uppercase tracking-widest text-slate-500 border-b border-slate-200">
+                          <th className="p-3 border-r border-slate-200">Gejala (Fitur)</th>
+                          <th className="p-3 border-r border-slate-200 text-right">Nilai SHAP (φ)</th>
+                          <th className="p-3 border-r border-slate-200 text-right">Absolut |φ|</th>
+                          <th className="p-3 text-right">Kontribusi (%)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="font-mono text-[10px]">
+                        {sessionData.shap_detail.shap_values?.map((item, idx) => (
+                          <tr key={idx} className="border-b border-slate-100 last:border-0 bg-white hover:bg-slate-50">
+                            <td className="p-3 border-r border-slate-200 uppercase font-bold text-slate-700">{item.feature}</td>
+                            <td className={`p-3 border-r border-slate-200 text-right font-bold ${item.shap_value > 0 ? 'text-green-600' : item.shap_value < 0 ? 'text-red-600' : 'text-slate-400'}`}>
+                              {item.shap_value > 0 ? '+' : ''}{item.shap_value?.toFixed(5)}
+                            </td>
+                            <td className="p-3 border-r border-slate-200 text-right text-slate-500">{item.abs_shap?.toFixed(5)}</td>
+                            <td className="p-3 text-right text-blue-600 font-bold">{item.importance_pct}%</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-6">
           
           {/* Sidebar Summary */}
           <div className="lg:col-span-1 space-y-6">
