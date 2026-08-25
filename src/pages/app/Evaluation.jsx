@@ -57,6 +57,10 @@ const Evaluation = () => {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
+  // Role check
+  const currentUser = JSON.parse(localStorage.getItem('current_user') || '{"role":"user"}');
+  const isAdmin = currentUser.role === 'admin';
+
   const runEvaluation = async () => {
     setLoading(true);
     setError(null);
@@ -106,23 +110,30 @@ const Evaluation = () => {
               Mencari kombinasi hyperparameter terbaik dan mengevaluasi dataset 80:20.
             </p>
           </div>
-          <Button 
-            onClick={runEvaluation} 
-            disabled={loading}
-            className="w-full md:w-auto flex items-center justify-center gap-2"
-          >
-            {loading ? (
-              <>
-                <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                <span>Memproses...</span>
-              </>
-            ) : (
-              <span>Jalankan Pengujian</span>
-            )}
-          </Button>
+          {isAdmin ? (
+            <Button 
+              onClick={runEvaluation} 
+              disabled={loading}
+              className="w-full md:w-auto flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <>
+                  <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <span>Memproses...</span>
+                </>
+              ) : (
+                <span>Jalankan Pengujian</span>
+              )}
+            </Button>
+          ) : (
+            <div className="flex items-center gap-2 font-mono text-xs text-amber-600 border border-amber-200 bg-amber-50 px-4 py-2">
+              <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Hanya admin yang dapat menjalankan evaluasi.
+            </div>
+          )}
         </div>
       </div>
 

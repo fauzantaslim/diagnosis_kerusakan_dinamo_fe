@@ -42,20 +42,35 @@ import React, { useState } from 'react';
  * <Input name="daya" label="Daya (HP)" type="number" min="0" step="0.5"
  *   value={val} onChange={handleChange} required={false} />
  */
-const Input = ({ name, label, type = 'text', required = true, value, onChange, step, min, max, ...props }) => {
+const Input = ({ name, label, type = 'text', required = true, tooltip, value, onChange, step, min, max, ...props }) => {
   const [show, setShow] = useState(false);
   const isPassword = type === 'password';
   const inputType = isPassword && show ? 'text' : type;
 
   return (
     <div className="relative group">
-      <label
-        htmlFor={name}
-        className="block text-xs font-mono text-blue-600/70 uppercase tracking-widest mb-1 transition-colors group-focus-within:text-blue-600"
-      >
-        {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
-      </label>
+      <div className="flex items-center gap-2 mb-1">
+        <label
+          htmlFor={name}
+          className="block text-xs font-mono text-blue-600/70 uppercase tracking-widest transition-colors group-focus-within:text-blue-600"
+        >
+          {label}
+          {required && <span className="text-red-500 ml-1">*</span>}
+        </label>
+        
+        {/* Tooltip Icon */}
+        {tooltip && (
+          <div className="relative group/tooltip flex items-center">
+            <svg className="w-3.5 h-3.5 text-slate-400 hover:text-blue-600 cursor-help transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/tooltip:block w-48 p-2 bg-slate-800 text-white text-[10px] font-sans rounded shadow-lg z-50 text-center pointer-events-none before:content-[''] before:absolute before:top-full before:left-1/2 before:-translate-x-1/2 before:border-4 before:border-transparent before:border-t-slate-800">
+              {tooltip}
+            </div>
+          </div>
+        )}
+      </div>
+
       <div className="relative">
         {/* Decorator corner lines */}
         <div className="absolute -top-[1px] -left-[1px] w-2 h-2 border-t border-l border-blue-600 opacity-0 group-focus-within:opacity-100 transition-opacity z-10 pointer-events-none"></div>

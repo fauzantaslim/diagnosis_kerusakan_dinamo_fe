@@ -55,6 +55,10 @@ const History = () => {
   const [pagination, setPagination] = useState({ page: 1, perPage: 8, total: 0, totalPages: 1 });
   const [selectedDetail, setSelectedDetail] = useState(null); // Modal state
 
+  // Role check
+  const currentUser = JSON.parse(localStorage.getItem('current_user') || '{"role":"user"}');
+  const isAdmin = currentUser.role === 'admin';
+
   const fetchHistory = async (page = 1, perPage = 8) => {
     setIsLoading(true);
     try {
@@ -307,9 +311,11 @@ const History = () => {
                         <button onClick={() => handleShowDetail(item)} className="font-mono text-[10px] px-2 py-1 border border-slate-300 text-slate-500 hover:border-blue-600/50 hover:text-blue-600 transition-colors uppercase tracking-widest">
                             Detail
                         </button>
-                        <button onClick={() => deleteRecord(item.id)} className="font-mono text-[10px] px-2 py-1 border border-slate-300 text-slate-500 hover:border-red-500/50 hover:text-red-600 transition-colors uppercase tracking-widest">
-                            Hapus
-                        </button>
+                        {isAdmin && (
+                          <button onClick={() => deleteRecord(item.id)} className="font-mono text-[10px] px-2 py-1 border border-slate-300 text-slate-500 hover:border-red-500/50 hover:text-red-600 transition-colors uppercase tracking-widest">
+                              Hapus
+                          </button>
+                        )}
                     </div>
                   </td>
                 </tr>

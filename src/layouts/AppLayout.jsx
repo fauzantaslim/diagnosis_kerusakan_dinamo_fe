@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 
@@ -58,21 +58,42 @@ const AppLayout = ({ children }) => {
     navigate('/login');
   };
 
-  const navLinks = [
-    { path: '/dashboard', label: 'Home' },
-    { path: '/dataset', label: 'Dataset' },
-    { path: '/evaluation', label: 'Evaluasi Model' },
-    { path: '/identify', label: 'Identifikasi' },
-    { path: '/history', label: 'Riwayat' },
-  ];
-
-  // User data
-  const currentUser = JSON.parse(localStorage.getItem('current_user') || '{"nama_lengkap": "User"}');
+  // User data & role
+  const currentUser = JSON.parse(localStorage.getItem('current_user') || '{"nama_lengkap": "User", "role": "user"}');
+  const isAdmin = currentUser.role === 'admin';
   const nameParts = currentUser.nama_lengkap.split(' ');
   const firstName = nameParts[0].toUpperCase();
   const initials = nameParts.length > 1 
     ? (nameParts[0][0] + nameParts[1][0]).toUpperCase()
     : firstName.slice(0, 2);
+
+  // Daftar halaman yang boleh diakses per role
+  const ADMIN_ROUTES  = ['/dashboard', '/dataset', '/evaluation'];
+  const USER_ROUTES   = ['/dashboard', '/identify', '/history'];
+  const allowedRoutes = isAdmin ? ADMIN_ROUTES : USER_ROUTES;
+
+  // Redirect jika halaman yang dibuka tidak sesuai role
+  useEffect(() => {
+    const currentPath = location.pathname;
+    // cek apakah path ini masuk di allowed routes (prefix match)
+    const isAllowed = allowedRoutes.some(r => currentPath.startsWith(r));
+    if (!isAllowed) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [location.pathname]);
+
+  // Nav links sesuai role
+  const navLinks = isAdmin
+    ? [
+        { path: '/dashboard',  label: 'Home'          },
+        { path: '/dataset',    label: 'Dataset'        },
+        { path: '/evaluation', label: 'Evaluasi Model' },
+      ]
+    : [
+        { path: '/dashboard', label: 'Home'          },
+        { path: '/identify',  label: 'Identifikasi'  },
+        { path: '/history',   label: 'Riwayat'       },
+      ];
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -106,7 +127,14 @@ const AppLayout = ({ children }) => {
               <div className="w-8 h-8 rounded-full border border-blue-600/50 flex items-center justify-center font-mono text-xs text-blue-600 bg-white">
                 {initials}
               </div>
-              <span className="font-mono text-xs tracking-wider hidden sm:block">Halo: {firstName}</span>
+              <div className="hidden sm:flex flex-col gap-0.5">
+                <span className="font-mono text-xs tracking-wider">Halo: {firstName}</span>
+                {isAdmin && (
+                  <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 bg-blue-600 text-white rounded-sm leading-none w-fit">
+                    Admin
+                  </span>
+                )}
+              </div>
             </div>
             <div className="hidden md:block w-32">
               <Button
@@ -162,7 +190,14 @@ const AppLayout = ({ children }) => {
             <div className="w-8 h-8 rounded-full border border-blue-600/50 flex items-center justify-center font-mono text-xs text-blue-600 bg-white">
               {initials}
             </div>
-            <span className="font-mono text-xs tracking-wider text-slate-700">Halo: {firstName}</span>
+            <div className="flex flex-col gap-0.5">
+              <span className="font-mono text-xs tracking-wider text-slate-700">Halo: {firstName}</span>
+              {isAdmin && (
+                <span className="font-mono text-[9px] tracking-widest uppercase px-1.5 py-0.5 bg-blue-600 text-white rounded-sm leading-none w-fit">
+                  Admin
+                </span>
+              )}
+            </div>
           </div>
           <div className="w-full">
             <Button

@@ -101,7 +101,9 @@ const Dataset = () => {
   const [splitFilter, setSplitFilter] = useState('');
   const [pagination, setPagination] = useState({ page: 1, perPage: 15, total: 0, totalPages: 1 });
 
-  // Modal states
+  // Role check
+  const currentUser = JSON.parse(localStorage.getItem('current_user') || '{"role":"user"}');
+  const isAdmin = currentUser.role === 'admin';
   const [modalMode, setModalMode]   = useState(null); // 'create' | 'edit' | 'view'
   const [formData, setFormData]     = useState(emptyForm());
   const [editId, setEditId]         = useState(null);
@@ -295,25 +297,33 @@ const Dataset = () => {
             <p className="font-mono text-sm text-slate-500 ml-4 border-l border-slate-200 pl-4">
               Kelola data latih untuk model Random Forest.
             </p>
+            {!isAdmin && (
+              <p className="font-mono text-xs text-amber-600 ml-4 pl-4 mt-1">
+                Mode baca — hubungi admin untuk menambah atau mengubah data.
+              </p>
+            )}
           </div>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              onClick={() => setShowImport(true)}
-              className="flex items-center justify-center gap-2 font-mono text-xs px-5 py-2.5 border border-blue-600 text-blue-600 font-bold uppercase tracking-widest hover:bg-blue-600 hover:text-white transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M8 12l4 4 4-4M12 4v12"/></svg>
-              Import File
-            </button>
-            <button
-              onClick={openCreate}
-              className="flex items-center justify-center gap-2 font-mono text-xs px-5 py-2.5 bg-blue-600 text-white font-bold uppercase tracking-widest hover:bg-white hover:text-blue-600 transition-colors border border-blue-600"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>
-              Tambah Data
-            </button>
-          </div>
+          {isAdmin && (
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                onClick={() => setShowImport(true)}
+                className="flex items-center justify-center gap-2 font-mono text-xs px-5 py-2.5 border border-blue-600 text-blue-600 font-bold uppercase tracking-widest hover:bg-blue-600 hover:text-white transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M8 12l4 4 4-4M12 4v12"/></svg>
+                Import File
+              </button>
+              <button
+                onClick={openCreate}
+                className="flex items-center justify-center gap-2 font-mono text-xs px-5 py-2.5 bg-blue-600 text-white font-bold uppercase tracking-widest hover:bg-white hover:text-blue-600 transition-colors border border-blue-600"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>
+                Tambah Data
+              </button>
+            </div>
+          )}
         </div>
       </section>
+
 
       {/* ── Split Info Cards ─────────────────────────────────────────────── */}
       {splitInfo && (
@@ -448,12 +458,16 @@ const Dataset = () => {
                       <button onClick={() => openView(row)} className="font-mono text-[10px] px-2 py-1 border border-slate-300 text-slate-500 hover:border-blue-600/50 hover:text-blue-600 transition-colors uppercase tracking-widest">
                         Lihat
                       </button>
-                      <button onClick={() => openEdit(row)} className="font-mono text-[10px] px-2 py-1 border border-slate-300 text-slate-500 hover:border-yellow-500/50 hover:text-yellow-600 transition-colors uppercase tracking-widest">
-                        Edit
-                      </button>
-                      <button onClick={() => handleDelete(row.id)} className="font-mono text-[10px] px-2 py-1 border border-slate-300 text-slate-500 hover:border-red-500/50 hover:text-red-600 transition-colors uppercase tracking-widest">
-                        Hapus
-                      </button>
+                      {isAdmin && (
+                        <>
+                          <button onClick={() => openEdit(row)} className="font-mono text-[10px] px-2 py-1 border border-slate-300 text-slate-500 hover:border-yellow-500/50 hover:text-yellow-600 transition-colors uppercase tracking-widest">
+                            Edit
+                          </button>
+                          <button onClick={() => handleDelete(row.id)} className="font-mono text-[10px] px-2 py-1 border border-slate-300 text-slate-500 hover:border-red-500/50 hover:text-red-600 transition-colors uppercase tracking-widest">
+                            Hapus
+                          </button>
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -543,7 +557,7 @@ const Dataset = () => {
               {/* Label */}
               <div className="border border-blue-600/20 bg-blue-600/5 p-4">
                 <p className="font-mono text-[10px] text-slate-500 tracking-widest uppercase mb-1">Label / Kelas Kerusakan</p>
-                {modalMode === 'view' ? (
+                {(modalMode === 'view' || !isAdmin) ? (
                   <p className="font-display text-lg font-bold text-blue-600 uppercase">{formData.label}</p>
                 ) : (
                   <input
@@ -564,7 +578,7 @@ const Dataset = () => {
                   {['daya', 'jumlah_pole'].map(key => (
                     <div key={key} className="bg-white/50 p-3">
                       <p className="font-mono text-[10px] text-slate-400 tracking-widest uppercase mb-0.5">{key === 'daya' ? 'Daya (HP)' : 'Jumlah Pole'}</p>
-                      {modalMode === 'view' ? (
+                      {(modalMode === 'view' || !isAdmin) ? (
                         <p className="font-mono text-sm text-slate-800">{formData[key] ?? '—'}</p>
                       ) : (
                         <input
@@ -587,12 +601,12 @@ const Dataset = () => {
                   {FEATURE_LABELS.map(f => (
                     <label
                       key={f.key}
-                      className={`flex items-center justify-between gap-3 p-3 border cursor-pointer transition-colors
-                        ${modalMode === 'view' ? 'cursor-default' : 'hover:bg-blue-50/50'}
+                      className={`flex items-center justify-between gap-3 p-3 border transition-colors
+                        ${(modalMode === 'view' || !isAdmin) ? 'cursor-default' : 'cursor-pointer hover:bg-blue-50/50'}
                         ${formData[f.key] ? 'border-blue-200 bg-blue-50/30' : 'border-slate-200 bg-white/50'}`}
                     >
                       <span className="font-mono text-xs text-slate-700">{f.label}</span>
-                      {modalMode === 'view' ? (
+                      {(modalMode === 'view' || !isAdmin) ? (
                         <span className={`font-mono text-[10px] px-2 py-0.5 border tracking-widest ${formData[f.key] ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-400'}`}>
                           {formData[f.key] ? 'YA' : 'TIDAK'}
                         </span>
@@ -617,8 +631,8 @@ const Dataset = () => {
                 </div>
               )}
 
-              {/* Actions */}
-              {modalMode !== 'view' && (
+              {/* Actions — hanya tampil jika admin DAN bukan view mode */}
+              {isAdmin && modalMode !== 'view' && (
                 <div className="flex gap-3 pt-2">
                   <Button type="submit" className="flex-1 !py-2.5" disabled={formLoading}>
                     {formLoading ? 'Menyimpan...' : modalMode === 'edit' ? 'Simpan Perubahan' : 'Tambah Data'}

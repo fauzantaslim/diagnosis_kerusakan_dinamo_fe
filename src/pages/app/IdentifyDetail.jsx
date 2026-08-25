@@ -214,7 +214,7 @@ const IdentifyDetail = () => {
               <div className="flex flex-col md:flex-row gap-6 md:items-start justify-between">
                 <div className="md:w-1/2">
                   <h3 className="font-display text-sm font-bold uppercase tracking-widest text-blue-600 mb-2">
-                    Bootstrap Sampling Tree #{selectedTreeId}
+                    Bootstrap Sampling Tree #{selectedTreeId + 1}
                   </h3>
                   <p className="font-mono text-[10px] text-slate-500 mb-4 leading-relaxed bg-slate-50 p-3 border border-slate-100">
                     {treeData.sampling_detail.bootstrap.note}
@@ -436,7 +436,7 @@ const IdentifyDetail = () => {
                     const isNormal = currentVote === 'Motor Normal';
                     return (
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="font-mono text-[10px] text-slate-500 uppercase tracking-widest">Prediksi Tree #{selectedTreeId}:</span>
+                        <span className="font-mono text-[10px] text-slate-500 uppercase tracking-widest">Prediksi Tree #{selectedTreeId + 1}:</span>
                         <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-widest border ${
                            isNormal 
                              ? 'bg-green-100 text-green-700 border-green-200'
@@ -457,7 +457,7 @@ const IdentifyDetail = () => {
                     className="border border-slate-300 font-mono text-sm p-1.5 outline-none focus:border-blue-500 bg-white min-w-[120px]"
                   >
                     {Array.from({ length: sessionData.n_trees || 0 }).map((_, i) => (
-                      <option key={i} value={i}>Tree #{i}</option>
+                      <option key={i} value={i}>Tree #{i + 1}</option>
                     ))}
                   </select>
                 </div>

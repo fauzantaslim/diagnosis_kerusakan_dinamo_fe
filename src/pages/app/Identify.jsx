@@ -45,17 +45,17 @@ import Button from '../../components/ui/Button';
  * @returns {JSX.Element} Halaman identifikasi dengan form gejala dan panel hasil diagnosis.
  */
 const SYMPTOM_FIELDS = [
-  { name: 'suara_bising_abnormal', label: 'Suara Bising Abnormal' },
-  { name: 'bau_hangus', label: 'Bau Hangus' },
-  { name: 'indikasi_overheating', label: 'Indikasi Overheating' },
-  { name: 'putaran_poros_seret', label: 'Putaran Poros Seret' },
-  { name: 'getaran_berlebih', label: 'Getaran Berlebih' },
-  { name: 'terminal_overheating', label: 'Terminal Overheating' },
-  { name: 'kipas_pendingin_rusak', label: 'Kipas Pendingin Rusak' },
-  { name: 'cooling_duct_tersumbat', label: 'Cooling Duct Tersumbat' },
-  { name: 'resistansi_isolasi_tidak_seimbang', label: 'Resistansi Isolasi Tidak Seimbang' },
-  { name: 'resistansi_winding_tidak_seimbang', label: 'Resistansi Winding Tidak Seimbang' },
-  { name: 'arus_antar_fasa_tidak_seimbang', label: 'Arus Antar Fasa Tidak Seimbang' },
+  { name: 'suara_bising_abnormal', label: 'Suara Bising Abnormal', tooltip: 'Menunjukkan adanya suara bising yang tidak normal saat motor beroperasi atau saat dilakukan uji putar.' },
+  { name: 'bau_hangus', label: 'Bau Hangus', tooltip: 'Menunjukkan adanya bau hangus yang berasal dari motor sebagai indikasi kerusakan pada sistem kelistrikan atau gulungan.' },
+  { name: 'indikasi_overheating', label: 'Indikasi Overheating', tooltip: 'Menunjukkan adanya indikasi panas berlebih (overheating) pada motor berdasarkan hasil inspeksi visual atau hasil pengujian.' },
+  { name: 'putaran_poros_seret', label: 'Putaran Poros Seret', tooltip: 'Menunjukkan poros motor terasa berat atau tidak berputar dengan lancar saat diputar secara manual.' },
+  { name: 'getaran_berlebih', label: 'Getaran Berlebih', tooltip: 'Menunjukkan motor mengalami getaran melebihi kondisi normal saat beroperasi.' },
+  { name: 'terminal_overheating', label: 'Terminal Overheating', tooltip: 'Menunjukkan adanya tanda panas berlebih atau kerusakan pada terminal box maupun sambungan terminal.' },
+  { name: 'kipas_pendingin_rusak', label: 'Kipas Pendingin Rusak', tooltip: 'Menunjukkan kondisi kipas pendingin motor mengalami pelelehan akibat panas berlebih sehingga tidak dapat berfungsi secara normal dalam membantu proses pendinginan motor.' },
+  { name: 'cooling_duct_tersumbat', label: 'Cooling Duct Tersumbat', tooltip: 'Menunjukkan saluran pendingin motor mengalami penyumbatan sehingga menghambat proses pendinginan.' },
+  { name: 'resistansi_isolasi_tidak_seimbang', label: 'Resistansi Isolasi Tidak Seimbang', tooltip: 'Menunjukkan hasil pengujian resistansi isolasi menggunakan Megger sesuai atau tidak sesuai dengan nilai standar.' },
+  { name: 'resistansi_winding_tidak_seimbang', label: 'Resistansi Winding Tidak Seimbang', tooltip: 'Menunjukkan hasil pengujian resistansi kumparan antar fasa berada dalam batas toleransi atau tidak.' },
+  { name: 'arus_antar_fasa_tidak_seimbang', label: 'Arus Antar Fasa Tidak Seimbang', tooltip: 'Menunjukkan adanya ketidakseimbangan arus antar fasa saat motor diuji.' },
 ];
 
 const Identify = () => {
@@ -160,13 +160,13 @@ const Identify = () => {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="md:col-span-1">
-                  <Input name="daya" label="Daya (HP)" type="number" step="0.5" min="0" value={formData.daya} onChange={handleChange} required={false} />
+                  <Input name="daya" label="Daya (HP)" tooltip="Besarnya daya output motor induksi dalam satuan Horsepower (HP)." type="number" step="0.5" min="0" value={formData.daya} onChange={handleChange} required={false} />
                 </div>
                 <div className="md:col-span-1">
-                  <Input name="kecepatan_putaran_rpm" label="RPM" type="number" step="any" min="0" value={formData.kecepatan_putaran_rpm} onChange={handleChange} required={false} />
+                  <Input name="kecepatan_putaran_rpm" label="RPM" tooltip="Kecepatan putaran rotor per menit (Revolutions Per Minute) pada kondisi nominal." type="number" step="1" min="0" value={formData.kecepatan_putaran_rpm} onChange={handleChange} required={false} />
                 </div>
                 <div className="md:col-span-1">
-                  <Input name="jumlah_pole" label="Jumlah Pole" type="number" step="2" min="2" value={formData.jumlah_pole} onChange={handleChange} required={false} />
+                  <Input name="jumlah_pole" label="Jumlah Pole" tooltip="Banyaknya kutub magnet pada stator motor. Harus bernilai genap (2, 4, 6, dll)." type="number" step="2" min="2" value={formData.jumlah_pole} onChange={handleChange} required={false} />
                 </div>
               </div>
             </div>
@@ -201,6 +201,16 @@ const Identify = () => {
                     <span className="font-mono text-xs text-slate-600 group-hover:text-slate-800 tracking-wider uppercase transition-colors">
                       {symptom.label}
                     </span>
+                    {symptom.tooltip && (
+                      <div className="relative group/tooltip flex items-center ml-auto" onClick={(e) => e.preventDefault()}>
+                        <svg className="w-4 h-4 text-slate-300 hover:text-blue-600 cursor-help transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div className="absolute bottom-full right-0 lg:left-1/2 lg:-translate-x-1/2 mb-2 hidden group-hover/tooltip:block w-56 p-3 bg-slate-800 text-white text-[10px] font-sans normal-case tracking-normal rounded shadow-lg z-50 pointer-events-none before:content-[''] before:absolute before:top-full before:right-2 lg:before:left-1/2 lg:before:-translate-x-1/2 before:border-4 before:border-transparent before:border-t-slate-800 leading-relaxed">
+                          {symptom.tooltip}
+                        </div>
+                      </div>
+                    )}
                   </label>
                 ))}
               </div>
@@ -310,7 +320,7 @@ const Identify = () => {
                       onClick={() => navigate(`/identify/detail/${result.session_id}`)}
                       className="border !bg-white !text-blue-600 !border-blue-300 hover:!border-blue-600 hover:!bg-blue-50 w-full"
                     >
-                      Lihat Detail Perhitungan (Decision Tree)
+                      Lihat Detail Perhitungan
                     </Button>
                   </div>
                 </>
