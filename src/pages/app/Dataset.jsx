@@ -199,6 +199,15 @@ const Dataset = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (formData.jumlah_pole !== "") {
+      const pole = parseInt(formData.jumlah_pole, 10);
+      if (isNaN(pole) || pole < 2 || pole > 8 || pole % 2 !== 0) {
+        setFormError("Jumlah Pole harus antara 2 hingga 8 dan bernilai genap.");
+        return;
+      }
+    }
+
     setFormLoading(true);
     setFormError('');
     try {
@@ -584,6 +593,9 @@ const Dataset = () => {
                         <input
                           name={key}
                           type="number"
+                          min={key === 'jumlah_pole' ? 2 : undefined}
+                          max={key === 'jumlah_pole' ? 8 : undefined}
+                          step={key === 'jumlah_pole' ? 2 : 'any'}
                           value={formData[key]}
                           onChange={handleFormChange}
                           className="w-full font-mono text-sm bg-white border border-slate-200 px-2 py-1 focus:outline-none focus:border-blue-500"

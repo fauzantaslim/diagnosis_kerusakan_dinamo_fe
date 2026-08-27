@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Fancybox } from "@fancyapps/ui";
+import "@fancyapps/ui/dist/fancybox/fancybox.css";
 import AppLayout from '../../layouts/AppLayout';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
@@ -71,6 +73,21 @@ const Identify = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState(null); // null means awaiting state
 
+  useEffect(() => {
+    Fancybox.bind("[data-fancybox='gallery']", {});
+    return () => {
+      Fancybox.destroy();
+    };
+  }, []);
+
+  const diagnosisDefinitions = {
+    "Kerusakan Bearing": "Kerusakan pada komponen bearing (bantalan) yang berfungsi mengurangi gesekan pada poros.",
+    "Kerusakan Gulungan Stator": "Kerusakan pada lilitan kawat tembaga di dalam stator.",
+    "Kerusakan Housing Bearing": "Kerusakan atau keausan pada dudukan bearing (rumah bearing).",
+    "Kerusakan Shaft": "Kondisi di mana poros (shaft) motor mengalami bengkok, retak, atau aus.",
+    "Kerusakan Terminal": "Kerusakan pada area terminal box akibat sambungan kabel yang longgar, korsleting, atau panas berlebih."
+  };
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
@@ -87,6 +104,22 @@ const Identify = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (formData.kecepatan_putaran_rpm !== "") {
+      const rpm = parseInt(formData.kecepatan_putaran_rpm, 10);
+      if (isNaN(rpm) || rpm < 500 || rpm > 3000) {
+        alert("RPM harus berada di antara 500 hingga 3000.");
+        return;
+      }
+    }
+
+    if (formData.jumlah_pole !== "") {
+      const pole = parseInt(formData.jumlah_pole, 10);
+      if (isNaN(pole) || pole < 2 || pole > 8 || pole % 2 !== 0) {
+        alert("Jumlah Pole harus antara 2 hingga 8 dan bernilai genap.");
+        return;
+      }
+    }
 
     const symptomChecked = SYMPTOM_FIELDS.some((field) => formData[field.name]);
     if (!symptomChecked) {
@@ -163,10 +196,10 @@ const Identify = () => {
                   <Input name="daya" label="Daya (HP)" tooltip="Besarnya daya output motor induksi dalam satuan Horsepower (HP)." type="number" step="0.5" min="0" value={formData.daya} onChange={handleChange} required={false} />
                 </div>
                 <div className="md:col-span-1">
-                  <Input name="kecepatan_putaran_rpm" label="RPM" tooltip="Kecepatan putaran rotor per menit (Revolutions Per Minute) pada kondisi nominal." type="number" step="1" min="0" value={formData.kecepatan_putaran_rpm} onChange={handleChange} required={false} />
+                  <Input name="kecepatan_putaran_rpm" label="RPM" tooltip="Kecepatan putaran rotor per menit (Revolutions Per Minute) pada kondisi nominal. (500 - 3000)" type="number" step="1" min="500" max="3000" value={formData.kecepatan_putaran_rpm} onChange={handleChange} required={false} />
                 </div>
                 <div className="md:col-span-1">
-                  <Input name="jumlah_pole" label="Jumlah Pole" tooltip="Banyaknya kutub magnet pada stator motor. Harus bernilai genap (2, 4, 6, dll)." type="number" step="2" min="2" value={formData.jumlah_pole} onChange={handleChange} required={false} />
+                  <Input name="jumlah_pole" label="Jumlah Pole" tooltip="Banyaknya kutub magnet pada stator motor. Harus bernilai genap (2, 4, 6, 8)." type="number" step="2" min="2" max="8" value={formData.jumlah_pole} onChange={handleChange} required={false} />
                 </div>
               </div>
             </div>
@@ -265,7 +298,7 @@ const Identify = () => {
                     <div className="absolute top-0 right-0 w-24 h-24 bg-blue-600/5 blur-2xl rounded-full"></div>
                     <div className="relative">
                       <p className="font-mono text-xs text-slate-500 tracking-widest uppercase mb-2">Hasil Identifikasi</p>
-                      <h3 className={`text-2xl font-display font-bold uppercase tracking-wide ${result.diagnosis === 'Motor Normal' ? 'text-green-400' : 'text-blue-600'}`}>
+                      <h3 className="text-2xl font-display font-bold uppercase tracking-wide text-blue-600">
                         {result.diagnosis}
                       </h3>
                       <div className="mt-4 flex items-center gap-3">
@@ -274,7 +307,31 @@ const Identify = () => {
                         </div>
                         <span className="font-mono text-sm text-blue-600 font-bold min-w-[4rem] text-right">{result.confidence_pct}</span>
                       </div>
-                      <p className="font-mono text-xs text-slate-400 tracking-wider mt-1">Confidence Score</p>
+                      <p className="font-mono text-xs text-slate-400 tracking-wider mt-1 mb-4">Confidence Score</p>
+                      
+                      {result.diagnosis_image && (
+                        <a 
+                          href={`http://127.0.0.1:5000${result.diagnosis_image}`}
+                          data-fancybox="gallery"
+                          data-caption={`<div class="text-left font-sans"><h3 class="text-xl font-bold mb-2">${result.diagnosis}</h3><p class="text-sm opacity-90">${diagnosisDefinitions[result.diagnosis] || "Detail tidak tersedia."}</p></div>`}
+                          className="mt-2 mb-1 rounded-lg overflow-hidden border-2 border-slate-100 shadow-sm relative group cursor-pointer block"
+                        >
+                          <img 
+                            src={`http://127.0.0.1:5000${result.diagnosis_image}`} 
+                            alt={`Ilustrasi ${result.diagnosis}`} 
+                            className="w-full h-auto object-cover max-h-56 transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/80 to-transparent p-3 pt-12 flex justify-between items-end">
+                            <p className="text-white/90 text-[10px] font-mono tracking-widest uppercase flex items-center gap-2">
+                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                              Ilustrasi Kerusakan
+                            </p>
+                            <div className="bg-white/20 backdrop-blur-sm p-1.5 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                            </div>
+                          </div>
+                        </a>
+                      )}
                     </div>
                   </div>
 
